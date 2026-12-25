@@ -6,6 +6,7 @@ import {
   releaseReservationsForOrder,
 } from "./inventory";
 import { createFulfilmentForOrder } from "./fulfilment";
+import { DomainError } from "../api-utils";
 
 export interface PaymentInitiationResult {
   provider: string;
@@ -57,15 +58,10 @@ class MockPaymentProvider implements PaymentProvider {
   }
 
   async refundPayment(params: {
-    providerRef: string;
     amountCents: number;
   }): Promise<RefundExecutionResult> {
     if (params.amountCents <= 0) {
-      return {
-        providerRefundRef: "",
-        status: "FAILED",
-        failureReason: "Refund amount must be positive",
-      };
+      return { providerRefundRef: "", status: "FAILED", failureReason: "Refund amount must be positive" };
     }
     return {
       providerRefundRef: `mock_re_${crypto.randomBytes(6).toString("hex")}`,
@@ -74,57 +70,117 @@ class MockPaymentProvider implements PaymentProvider {
   }
 }
 
-class StripePaymentProvider implements PaymentProvider {
-  readonly key = "stripe";
-  readonly name = "Stripe Payment Gateway";
+class PaystackPaymentProvider implements PaymentProvider {
+  readonly key = "paystack";
+  readonly name = "Paystack Payment Gateway";
 
-  private ensureConfigured() {
-    if (!process.env.STRIPE_SECRET_KEY) {
-      throw new Error(
-        "Stripe payment provider requires STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET credentials. Use PAYMENT_PROVIDER=mock for simulated testing."
+  private getSecret() {
+    const key = process.env.PAYSTACK_SECRET_KEY;
+    if (!key) {
+      throw new DomainError(
+        "Paystack is not configured. Use manual reconciliation (MoMo/Bank/Cash) or configure PAYSTACK_SECRET_KEY.",
+        400,
+        "PAYMENT_PROVIDER_NOT_CONFIGURED"
       );
     }
+    return key;
   }
 
-  async initiatePayment(): Promise<PaymentInitiationResult> {
-    this.ensureConfigured();
-    throw new Error(
-      "Stripe live checkout session creation requires installing the stripe SDK and configuring STRIPE_SECRET_KEY."
-    );
+  async initiatePayment(params: {
+    orderId: string;
+    orderNumber: string;
+    amountCents: number;
+    currency: string;
+    customerEmail?: string | null;
+    idempotencyKey: string;
+  }): Promise<PaymentInitiationResult> {
+    const secret = this.getSecret();
+    const callbackUrl = process.env.APP_URL
+      ? `${process.env.APP_URL.replace(/\/$/, "")}/payment/result?orderNumber=${encodeURIComponent(params.orderNumber)}`
+      : undefined;
+
+    const res = await fetch("https://api.paystack.co/transaction/initialize", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${secret}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        email: params.customerEmail || `customer+${params.orderNumber}@example.com`,
+        amount: params.amountCents,
+        currency: params.currency || "GHS",
+        reference: params.idempotencyKey,
+        callback_url: callbackUrl,
+        metadata: {
+          orderId: params.orderId,
+          orderNumber: params.orderNumber,
+        },
+      }),
+    });
+
+    const data = (await res.json().catch(() => ({}))) as any;
+    if (!res.ok || !data?.status) {
+      throw new DomainError(
+        data?.message || "Paystack could not initialize this transaction.",
+        502,
+        "PAYSTACK_INIT_FAILED"
+      );
+    }
+
+    return {
+      provider: this.key,
+      providerRef: String(data.data?.reference || params.idempotencyKey),
+      checkoutUrl: data.data?.authorization_url,
+      status: "PENDING",
+    };
   }
 
   async refundPayment(): Promise<RefundExecutionResult> {
-    this.ensureConfigured();
-    throw new Error(
-      "Stripe live refund execution requires installing the stripe SDK and configuring STRIPE_SECRET_KEY."
+    this.getSecret();
+    throw new DomainError(
+      "Paystack refund API is not wired in this build. Record refunds manually with an audit note.",
+      400,
+      "REFUND_NOT_SUPPORTED"
     );
+  }
+}
+
+class StripePaymentProvider implements PaymentProvider {
+  readonly key = "stripe";
+  readonly name = "Stripe (disabled)";
+
+  async initiatePayment(): Promise<PaymentInitiationResult> {
+    throw new DomainError(
+      "Stripe is not enabled for this CRaTe deployment. Use Paystack or manual reconciliation.",
+      400,
+      "PROVIDER_DISABLED"
+    );
+  }
+  async refundPayment(): Promise<RefundExecutionResult> {
+    throw new DomainError("Stripe is not enabled for this deployment.", 400, "PROVIDER_DISABLED");
   }
 }
 
 const paymentProviders: Record<string, PaymentProvider> = {
   mock: new MockPaymentProvider(),
+  paystack: new PaystackPaymentProvider(),
   stripe: new StripePaymentProvider(),
 };
 
-export async function getActivePaymentProvider(
-  overrideKey?: string
-): Promise<PaymentProvider> {
+export async function getActivePaymentProvider(overrideKey?: string): Promise<PaymentProvider> {
   const config = await getStoreConfig();
   const key = overrideKey || config.paymentProvider || "mock";
   return paymentProviders[key] || paymentProviders.mock;
 }
 
-export async function initiatePaymentForOrder(
-  orderId: string,
-  providerOverride?: string
-) {
+export async function initiatePaymentForOrder(orderId: string, providerOverride?: string) {
   const order = await prisma.order.findUnique({
     where: { id: orderId },
     include: { user: true },
   });
-  if (!order) throw new Error("Order not found");
+  if (!order) throw new DomainError("Order not found", 404);
   if (order.paymentStatus === "PAID") {
-    throw new Error("Order is already paid");
+    throw new DomainError("Order is already paid", 400);
   }
 
   const provider = await getActivePaymentProvider(providerOverride);
@@ -154,6 +210,25 @@ export async function initiatePaymentForOrder(
   return { transaction: txRecord, initiation: result };
 }
 
+export async function verifyPaystackTransaction(reference: string) {
+  const secret = process.env.PAYSTACK_SECRET_KEY;
+  if (!secret) throw new DomainError("Paystack is not configured.", 400);
+  const res = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
+    headers: { Authorization: `Bearer ${secret}` },
+  });
+  const data = (await res.json().catch(() => ({}))) as any;
+  if (!res.ok || !data?.status) {
+    throw new DomainError(data?.message || "Could not verify Paystack transaction.", 502);
+  }
+  return data.data as {
+    status: string;
+    reference: string;
+    amount: number;
+    currency: string;
+    gateway_response?: string;
+  };
+}
+
 /**
  * Idempotent payment webhook processor.
  * Deduplicates by (provider, eventId) so duplicate webhooks never double-deduct stock
@@ -168,7 +243,6 @@ export async function processPaymentWebhook(params: {
   failureReason?: string;
   rawPayload?: Record<string, unknown>;
 }) {
-  // Check idempotency first
   const existingEvent = await prisma.paymentWebhookEvent.findUnique({
     where: {
       provider_eventId: {
@@ -183,7 +257,6 @@ export async function processPaymentWebhook(params: {
   }
 
   const result = await prisma.$transaction(async (tx) => {
-    // Record webhook event inside the transaction; unique constraint guards concurrent duplicates
     await tx.paymentWebhookEvent.create({
       data: {
         provider: params.provider,
@@ -207,13 +280,30 @@ export async function processPaymentWebhook(params: {
       : null;
 
     if (!paymentTx) {
-      throw new Error("Matching payment transaction not found");
+      throw new DomainError("Matching payment transaction not found", 404);
     }
 
     const order = paymentTx.order;
+    if (!order) {
+      throw new DomainError("Matching order not found for payment transaction", 404);
+    }
+
+    // Amount/currency verification guard (when payload provides them).
+    const payload = (params.rawPayload || {}) as any;
+    const payloadAmount = payload?.data?.amount ?? payload?.amount;
+    const payloadCurrency = payload?.data?.currency ?? payload?.currency;
+    if (typeof payloadAmount === "number" && payloadAmount !== paymentTx.amountCents) {
+      throw new DomainError("Payment amount mismatch.", 400, "PAYMENT_AMOUNT_MISMATCH");
+    }
+    if (typeof payloadCurrency === "string" && payloadCurrency.toUpperCase() !== paymentTx.currency.toUpperCase()) {
+      throw new DomainError("Payment currency mismatch.", 400, "PAYMENT_CURRENCY_MISMATCH");
+    }
 
     if (params.eventType === "payment.succeeded") {
       if (order.paymentStatus === "PAID") {
+        if (paymentTx.status !== "SUCCEEDED") {
+          await tx.paymentTransaction.update({ where: { id: paymentTx.id }, data: { status: "SUCCEEDED", failureReason: null } });
+        }
         return { duplicate: true, processed: false, orderId: order.id };
       }
 
@@ -252,7 +342,6 @@ export async function processPaymentWebhook(params: {
       return { duplicate: false, processed: true, orderId: order.id, shouldFulfil: true };
     }
 
-    // payment.failed or payment.cancelled
     await tx.paymentTransaction.update({
       where: { id: paymentTx.id },
       data: {
@@ -261,7 +350,6 @@ export async function processPaymentWebhook(params: {
       },
     });
 
-    // Only release reservations if order wasn't already paid
     if (order.paymentStatus !== "PAID") {
       await releaseReservationsForOrder(tx, {
         orderId: order.id,
@@ -286,8 +374,6 @@ export async function processPaymentWebhook(params: {
     return { duplicate: false, processed: true, orderId: order.id, shouldFulfil: false };
   });
 
-  // Trigger fulfilment outside the payment transaction so a provider failure
-  // never rolls back a confirmed payment!
   if (result.shouldFulfil && result.orderId) {
     await createFulfilmentForOrder(result.orderId);
   }

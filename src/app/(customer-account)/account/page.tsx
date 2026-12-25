@@ -12,10 +12,12 @@ import {
   Bell,
   Plus,
   Trash2,
+  Globe,
 } from "lucide-react";
 import { formatMoney } from "@/lib/money";
+import { CustomerImportRequestsTab } from "@/components/CustomerImportRequestsTab";
 
-type TabKey = "profile" | "addresses" | "orders" | "payments" | "returns" | "notifications";
+type TabKey = "profile" | "addresses" | "orders" | "imports" | "payments" | "returns" | "notifications";
 
 export default function AccountPage() {
   const router = useRouter();
@@ -24,6 +26,7 @@ export default function AccountPage() {
   const [user, setUser] = useState<{ id: string; email: string; fullName: string; phone: string | null } | null>(null);
   const [addresses, setAddresses] = useState<any[]>([]);
   const [orders, setOrders] = useState<any[]>([]);
+  const [importRequests, setImportRequests] = useState<any[]>([]);
   const [returns, setReturns] = useState<any[]>([]);
   const [notifications, setNotifications] = useState<any[]>([]);
 
@@ -40,7 +43,7 @@ export default function AccountPage() {
     city: "",
     stateProvince: "",
     postalCode: "",
-    countryCode: "US",
+    countryCode: "GH",
   });
 
   // Return request modal state
@@ -56,9 +59,10 @@ export default function AccountPage() {
         router.push("/login");
         return;
       }
-      const [profData, ordData, retData, notifData] = await Promise.all([
+      const [profData, ordData, impData, retData, notifData] = await Promise.all([
         profRes.json(),
         fetch("/api/account/orders").then((r) => r.json()),
+        fetch("/api/account/import-requests").then((r) => r.json()),
         fetch("/api/account/returns").then((r) => r.json()),
         fetch("/api/account/notifications").then((r) => r.json()),
       ]);
@@ -67,6 +71,7 @@ export default function AccountPage() {
       setPhone(profData.user?.phone || "");
       setAddresses(profData.addresses || []);
       setOrders(ordData.orders || []);
+      setImportRequests(impData.importRequests || []);
       setReturns(retData.returns || []);
       setNotifications(notifData.notifications || []);
     } finally {
@@ -157,7 +162,8 @@ export default function AccountPage() {
   }
 
   const tabs: Array<{ key: TabKey; label: string; icon: React.ReactNode }> = [
-    { key: "orders", label: "Orders & Tracking", icon: <Package className="h-4 w-4" /> },
+    { key: "orders", label: "My Orders", icon: <Package className="h-4 w-4" /> },
+    { key: "imports", label: "My Import Requests", icon: <Globe className="h-4 w-4" /> },
     { key: "returns", label: "Returns & Refunds", icon: <RotateCcw className="h-4 w-4" /> },
     { key: "payments", label: "Payment History", icon: <CreditCard className="h-4 w-4" /> },
     { key: "addresses", label: "Saved Addresses", icon: <MapPin className="h-4 w-4" /> },
@@ -203,6 +209,13 @@ export default function AccountPage() {
         </aside>
 
         <div className="lg:col-span-9">
+          {tab === "imports" && (
+            <CustomerImportRequestsTab
+              importRequests={importRequests}
+              onRefresh={loadAll}
+            />
+          )}
+
           {tab === "orders" && (
             <div className="space-y-4">
               <h2 className="text-xl font-bold text-zinc-900">Order History &amp; Tracking</h2>

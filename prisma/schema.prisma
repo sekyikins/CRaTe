@@ -36,6 +36,17 @@ model User {
   assignedShipments   FulfilmentShipment[] @relation("ShipmentAssignee")
   reviewedReturns     ReturnRequest[]      @relation("ReturnReviewer")
   inspectedReturnItem ReturnItem[]         @relation("ReturnInspector")
+  importListings      ImportListing[]
+  importRequests      ImportRequest[]      @relation("CustomerImportRequests")
+  assignedRequests    ImportRequest[]      @relation("AssignedImportRequests")
+  createdQuotations   ImportQuotation[]
+  createdBatches      ImportBatch[]        @relation("BatchCreator")
+  managedBatches      ImportBatch[]        @relation("BatchManager")
+  createdPurchaseOrders PurchaseOrder[]
+  goodsReceipts       GoodsReceipt[]
+  recordedExpenses    ImportExpense[]
+  recordedSupplierPayments SupplierPayment[]
+  recordedOperatingExpenses OperatingExpense[]
 }
 
 model Session {
@@ -172,8 +183,13 @@ model Product {
   variants       ProductVariant[]
   prices         ProductPrice[]
   inventoryItems InventoryItem[]
-  cartItems      CartItem[]
-  orderItems     OrderItem[]
+  cartItems           CartItem[]
+  orderItems          OrderItem[]
+  importListings      ImportListing[]
+  importRequestLines  ImportRequestLine[]
+  purchaseOrderLines  PurchaseOrderLine[]
+  expenseAllocations  ImportExpenseAllocation[]
+  landedCostSnapshots LandedCostSnapshot[]
 
   @@index([categoryId])
   @@index([brandId])
@@ -234,8 +250,12 @@ model ProductVariant {
   attributes     ProductVariantAttribute[]
   prices         ProductPrice[]
   inventoryItems InventoryItem[]
-  cartItems      CartItem[]
-  orderItems     OrderItem[]
+  cartItems           CartItem[]
+  orderItems          OrderItem[]
+  importRequestLines  ImportRequestLine[]
+  purchaseOrderLines  PurchaseOrderLine[]
+  expenseAllocations  ImportExpenseAllocation[]
+  landedCostSnapshots LandedCostSnapshot[]
 
   @@index([productId])
 }
@@ -579,8 +599,9 @@ model PaymentTransaction {
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
 
-  order   Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order   Order?         @relation(fields: [orderId], references: [id], onDelete: Cascade)
   refunds RefundRecord[]
+  allocations CustomerPaymentAllocation[]
 
   @@index([orderId])
 }
@@ -721,4 +742,511 @@ model StoreSetting {
   key       String   @id
   valueJson String
   updatedAt DateTime @updatedAt
+}
+
+// ============================================================================
+// 9. MINI-IMPORTATION: LISTINGS, REQUESTS, QUOTATIONS & ACTIVITY HISTORY
+// ============================================================================
+
+model ImportListing {
+  id                    String    @id @default(cuid())
+  productId             String?
+  title                 String
+  slug                  String    @unique
+  description           String
+  status                String    @default("DRAFT") // DRAFT | PUBLISHED | PAUSED | CLOSED | ARCHIVED
+  indicativePriceCents  Int
+  confirmedPriceCents   Int?
+  currency              String    @default("GHS")
+  minimumQuantity       Int       @default(1)
+  depositType           String    @default("PERCENTAGE") // FULL | FIXED | PERCENTAGE | NONE
+  depositValue          Int       @default(50) // e.g., 50% or minor units for FIXED
+  requestDeadline       DateTime?
+  estimatedArrivalStart DateTime?
+  estimatedArrivalEnd   DateTime?
+  imagesJson            String?   // JSON array of image URLs
+  variantsJson          String?   // JSON array of optional variant options
+  originCountry         String?   @default("CN")
+  createdById           String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  product   Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
+  createdBy User?           @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  requests  ImportRequest[]
+
+  @@index([status, requestDeadline])
+}
+
+model ImportRequest {
+  id              String    @id @default(cuid())
+  requestNumber   String    @unique
+  customerId      String?
+  guestName       String?
+  guestEmail      String?
+  guestPhone      String?
+  sourceType      String    @default("CUSTOM") // ADVERTISED_LISTING | CUSTOM
+  importListingId String?
+  status          String    @default("SUBMITTED")
+  // SUBMITTED | UNDER_REVIEW | QUOTATION_PREPARED | AWAITING_CUSTOMER_ACCEPTANCE |
+  // AWAITING_DEPOSIT | CONFIRMED | ASSIGNED_TO_IMPORT_BATCH | PURCHASED | IN_TRANSIT |
+  // ARRIVED | AWAITING_BALANCE | READY_FOR_FULFILMENT | FULFILLED | COMPLETED |
+  // REJECTED | CANCELLED | EXPIRED | PARTIALLY_RECEIVED | REFUND_PENDING | REFUNDED | REQUIRES_ATTENTION
+  customerNotes   String?
+  internalNotes   String?
+  accessTokenHash String?   // Optional hash for secure guest request lookup
+  submittedAt     DateTime  @default(now())
+  reviewedAt      DateTime?
+  assignedStaffId String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  customer           User?                       @relation("CustomerImportRequests", fields: [customerId], references: [id], onDelete: SetNull)
+  assignedStaff      User?                       @relation("AssignedImportRequests", fields: [assignedStaffId], references: [id], onDelete: SetNull)
+  importListing      ImportListing?              @relation(fields: [importListingId], references: [id], onDelete: SetNull)
+  lines              ImportRequestLine[]
+  quotations         ImportQuotation[]
+  activities         ImportRequestActivity[]
+  paymentAllocations CustomerPaymentAllocation[]
+
+  @@index([customerId, status])
+  @@index([status, createdAt])
+}
+
+model ImportRequestLine {
+  id                 String   @id @default(cuid())
+  importRequestId    String
+  productId          String?
+  productVariantId   String?
+  description        String
+  productUrl         String?
+  referenceImagesJson String? // JSON array of validated URLs
+  specificationsJson String?  // JSON object { size, colour, brand, ... }
+  requestedQuantity  Int      @default(1)
+  confirmedQuantity  Int      @default(0)
+  allocatedQuantity  Int      @default(0)
+  purchasedQuantity  Int      @default(0)
+  receivedQuantity   Int      @default(0)
+  fulfilledQuantity  Int      @default(0)
+  cancelledQuantity  Int      @default(0)
+  unitPriceSnapshotCents Int? // Minor currency units snapshot from accepted quotation
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  importRequest    ImportRequest           @relation(fields: [importRequestId], references: [id], onDelete: Cascade)
+  product          Product?                @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productVariant   ProductVariant?         @relation(fields: [productVariantId], references: [id], onDelete: SetNull)
+  batchAllocations ImportBatchAllocation[]
+
+  @@index([importRequestId])
+}
+
+model ImportQuotation {
+  id                    String    @id @default(cuid())
+  quotationNumber       String    @unique
+  importRequestId       String
+  version               Int       @default(1)
+  status                String    @default("DRAFT") // DRAFT | SENT | ACCEPTED | REJECTED | EXPIRED | SUPERSEDED
+  currency              String    @default("GHS")
+  exchangeRateScaled    Int       @default(10000) // Scaled by 10000 (1.0000 = 10000) to avoid floats
+  subtotalCents         Int
+  shippingEstimateCents Int       @default(0)
+  clearingEstimateCents Int       @default(0)
+  otherChargesCents     Int       @default(0)
+  serviceFeeCents       Int       @default(0)
+  totalCents            Int
+  depositType           String    @default("PERCENTAGE") // FULL | FIXED | PERCENTAGE | NONE
+  depositValue          Int       @default(50)
+  depositAmountCents    Int       @default(0)
+  validUntil            DateTime
+  estimatedArrivalStart DateTime?
+  estimatedArrivalEnd   DateTime?
+  terms                 String?
+  customerFeedback      String?
+  createdById           String?
+  sentAt                DateTime?
+  acceptedAt            DateTime?
+  rejectedAt            DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  importRequest      ImportRequest               @relation(fields: [importRequestId], references: [id], onDelete: Cascade)
+  createdBy          User?                       @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  paymentAllocations CustomerPaymentAllocation[]
+
+  @@unique([importRequestId, version])
+  @@index([importRequestId, status])
+}
+
+model ImportRequestActivity {
+  id              String   @id @default(cuid())
+  importRequestId String
+  actorId         String?
+  actorType       String   @default("SYSTEM") // SYSTEM | CUSTOMER | STAFF | WEBHOOK
+  action          String
+  previousStatus  String?
+  newStatus       String?
+  message         String
+  metadataJson    String?
+  createdAt       DateTime @default(now())
+
+  importRequest ImportRequest @relation(fields: [importRequestId], references: [id], onDelete: Cascade)
+
+  @@index([importRequestId, createdAt])
+}
+
+// ============================================================================
+// 10. IMPORT BATCHES & REQUEST ALLOCATIONS
+// ============================================================================
+
+model ImportBatch {
+  id                    String    @id @default(cuid())
+  batchNumber           String    @unique
+  name                  String
+  description           String?
+  status                String    @default("DRAFT")
+  // DRAFT | OPEN_FOR_REQUESTS | CLOSED_FOR_REQUESTS | PROCUREMENT_IN_PROGRESS |
+  // PURCHASED | IN_TRANSIT | PARTIALLY_RECEIVED | RECEIVED | RECONCILIATION_REQUIRED | COMPLETED | CANCELLED
+  originCountry         String    @default("CN")
+  destinationCountry    String    @default("GH")
+  openingDate           DateTime?
+  closingDate           DateTime?
+  plannedPurchaseDate   DateTime?
+  actualPurchaseDate    DateTime?
+  estimatedDispatchDate DateTime?
+  estimatedArrivalDate  DateTime?
+  actualArrivalDate     DateTime?
+  procurementLocked     Boolean   @default(false)
+  createdById           String?
+  assignedManagerId     String?
+  notes                 String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  createdBy       User?                   @relation("BatchCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  assignedManager User?                   @relation("BatchManager", fields: [assignedManagerId], references: [id], onDelete: SetNull)
+  allocations     ImportBatchAllocation[]
+  purchaseOrders  PurchaseOrder[]
+  shipments       ImportShipment[]
+  expenses        ImportExpense[]
+
+  @@index([status, createdAt])
+}
+
+model ImportBatchAllocation {
+  id                  String   @id @default(cuid())
+  importBatchId       String
+  importRequestLineId String
+  allocatedQuantity   Int
+  status              String   @default("ACTIVE") // ACTIVE | LOCKED | FULFILLED | CANCELLED
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  importBatch       ImportBatch       @relation(fields: [importBatchId], references: [id], onDelete: Cascade)
+  importRequestLine ImportRequestLine @relation(fields: [importRequestLineId], references: [id], onDelete: Cascade)
+
+  @@unique([importBatchId, importRequestLineId])
+  @@index([importRequestLineId])
+}
+
+// ============================================================================
+// 11. SUPPLIERS, PURCHASE ORDERS & SUPPLIER PAYMENTS
+// ============================================================================
+
+model Supplier {
+  id              String   @id @default(cuid())
+  name            String
+  supplierCode    String   @unique
+  country         String   @default("CN")
+  contactName     String?
+  email           String?
+  phone           String?
+  website         String?
+  address         String?
+  defaultCurrency String   @default("USD")
+  paymentTerms    String?
+  notes           String?
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  purchaseOrders PurchaseOrder[]
+  payments       SupplierPayment[]
+}
+
+model PurchaseOrder {
+  id                  String    @id @default(cuid())
+  purchaseOrderNumber String    @unique
+  supplierId          String
+  importBatchId       String?
+  status              String    @default("DRAFT") // DRAFT | SUBMITTED | CONFIRMED | PARTIALLY_FULFILLED | FULFILLED | CANCELLED
+  paymentStatus       String    @default("UNPAID") // UNPAID | PARTIALLY_PAID | PAID
+  currency            String    @default("USD")
+  exchangeRateScaled  Int       @default(10000) // Scaled by 10000 vs GHS base
+  supplierReference   String?
+  orderedAt           DateTime?
+  expectedDeliveryDate DateTime?
+  subtotalCents       Int       @default(0)
+  discountCents       Int       @default(0)
+  additionalChargesCents Int    @default(0)
+  totalCents          Int       @default(0)
+  totalBaseCents      Int       @default(0) // Snapshot in GHS minor units
+  notes               String?
+  createdById         String?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  supplier    Supplier          @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  importBatch ImportBatch?      @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
+  createdBy   User?             @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  lines       PurchaseOrderLine[]
+  payments    SupplierPayment[]
+  expenses    ImportExpense[]
+
+  @@index([supplierId, status])
+  @@index([importBatchId])
+}
+
+model PurchaseOrderLine {
+  id               String   @id @default(cuid())
+  purchaseOrderId  String
+  productId        String?
+  productVariantId String?
+  description      String
+  procurementType  String   @default("CUSTOMER_COMMITTED") // CUSTOMER_COMMITTED | GENERAL_STOCK
+  quantityOrdered  Int
+  quantityReceived Int      @default(0)
+  unitCostCents    Int      // Original purchase currency minor units
+  lineTotalCents   Int
+  weightGrams      Int?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  purchaseOrder       PurchaseOrder                     @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  product             Product?                          @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productVariant      ProductVariant?                   @relation(fields: [productVariantId], references: [id], onDelete: SetNull)
+  shipmentAllocations ShipmentPurchaseOrderAllocation[]
+  receiptLines        GoodsReceiptLine[]
+  expenseAllocations  ImportExpenseAllocation[]
+  landedCostSnapshots LandedCostSnapshot[]
+
+  @@index([purchaseOrderId])
+}
+
+model SupplierPayment {
+  id                 String   @id @default(cuid())
+  paymentNumber      String   @unique
+  supplierId         String
+  purchaseOrderId    String
+  amountCents        Int      // In payment currency minor units
+  currency           String   @default("USD")
+  exchangeRateScaled Int      @default(10000)
+  baseAmountCents    Int      // Snapshot in GHS minor units
+  method             String   @default("BANK_TRANSFER") // BANK_TRANSFER | MOBILE_MONEY | CASH | CARD | OTHER
+  reference          String?
+  evidenceUrl        String?
+  paidAt             DateTime @default(now())
+  notes              String?
+  recordedById       String?
+  createdAt          DateTime @default(now())
+
+  supplier      Supplier      @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  purchaseOrder PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Restrict)
+  recordedBy    User?         @relation(fields: [recordedById], references: [id], onDelete: SetNull)
+
+  @@index([purchaseOrderId])
+  @@index([supplierId])
+}
+
+// ============================================================================
+// 12. SHIPMENTS, GOODS RECEIVING, IMPORT EXPENSES & LANDED COST
+// ============================================================================
+
+model ImportShipment {
+  id                 String    @id @default(cuid())
+  shipmentNumber     String    @unique
+  importBatchId      String
+  origin             String    @default("China")
+  destination        String    @default("Accra, Ghana")
+  carrier            String?
+  shippingMethod     String    @default("AIR_FREIGHT") // AIR_FREIGHT | SEA_FREIGHT | ROAD | COURIER
+  trackingNumber     String?
+  status             String    @default("PLANNED")
+  // PLANNED | BOOKED | DISPATCHED | IN_TRANSIT | CUSTOMS_PROCESSING |
+  // CLEARANCE_COMPLETE | ARRIVED | PARTIALLY_RECEIVED | RECEIVED | DELAYED | LOST | CANCELLED
+  dispatchedAt       DateTime?
+  estimatedArrivalAt DateTime?
+  arrivedAt          DateTime?
+  documentsJson      String?
+  notes              String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  importBatch ImportBatch                       @relation(fields: [importBatchId], references: [id], onDelete: Restrict)
+  allocations ShipmentPurchaseOrderAllocation[]
+  receipts    GoodsReceipt[]
+  expenses    ImportExpense[]
+
+  @@index([importBatchId, status])
+}
+
+model ShipmentPurchaseOrderAllocation {
+  id                  String @id @default(cuid())
+  shipmentId          String
+  purchaseOrderLineId String
+  quantityShipped     Int
+
+  shipment          ImportShipment    @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  purchaseOrderLine PurchaseOrderLine @relation(fields: [purchaseOrderLineId], references: [id], onDelete: Cascade)
+
+  @@unique([shipmentId, purchaseOrderLineId])
+}
+
+model GoodsReceipt {
+  id             String   @id @default(cuid())
+  receiptNumber  String   @unique
+  shipmentId     String
+  idempotencyKey String?  @unique
+  receivedAt     DateTime @default(now())
+  receivedById   String?
+  status         String   @default("CONFIRMED") // DRAFT | CONFIRMED | DISCREPANCY
+  evidenceJson   String?
+  notes          String?
+  createdAt      DateTime @default(now())
+
+  shipment   ImportShipment     @relation(fields: [shipmentId], references: [id], onDelete: Restrict)
+  receivedBy User?              @relation(fields: [receivedById], references: [id], onDelete: SetNull)
+  lines      GoodsReceiptLine[]
+
+  @@index([shipmentId])
+}
+
+model GoodsReceiptLine {
+  id                  String  @id @default(cuid())
+  goodsReceiptId      String
+  purchaseOrderLineId String
+  expectedQuantity    Int
+  receivedQuantity    Int
+  damagedQuantity     Int     @default(0)
+  missingQuantity     Int     @default(0)
+  excessQuantity      Int     @default(0)
+  notes               String?
+
+  goodsReceipt      GoodsReceipt      @relation(fields: [goodsReceiptId], references: [id], onDelete: Cascade)
+  purchaseOrderLine PurchaseOrderLine @relation(fields: [purchaseOrderLineId], references: [id], onDelete: Restrict)
+
+  @@index([goodsReceiptId])
+  @@index([purchaseOrderLineId])
+}
+
+model ImportExpense {
+  id                  String   @id @default(cuid())
+  expenseNumber       String   @unique
+  importBatchId       String
+  shipmentId          String?
+  purchaseOrderId     String?
+  category            String   // SUPPLIER_COST | SHIPPING | FREIGHT | CUSTOMS | CLEARING | LOCAL_TRANSPORT | INSPECTION | PACKAGING | HANDLING | OTHER
+  description         String
+  originalAmountCents Int
+  originalCurrency    String   @default("GHS")
+  exchangeRateScaled  Int      @default(10000)
+  baseCurrencyAmountCents Int  // Snapshot in GHS minor units
+  allocationMethod    String   @default("BY_QUANTITY") // BY_QUANTITY | BY_VALUE | BY_WEIGHT | EQUAL | MANUAL
+  isEstimated         Boolean  @default(false)
+  expenseDate         DateTime @default(now())
+  evidenceUrl         String?
+  recordedById        String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  importBatch   ImportBatch               @relation(fields: [importBatchId], references: [id], onDelete: Restrict)
+  shipment      ImportShipment?           @relation(fields: [shipmentId], references: [id], onDelete: SetNull)
+  purchaseOrder PurchaseOrder?            @relation(fields: [purchaseOrderId], references: [id], onDelete: SetNull)
+  recordedBy    User?                     @relation(fields: [recordedById], references: [id], onDelete: SetNull)
+  allocations   ImportExpenseAllocation[]
+
+  @@index([importBatchId, category])
+}
+
+model ImportExpenseAllocation {
+  id                  String   @id @default(cuid())
+  importExpenseId     String
+  productId           String?
+  productVariantId    String?
+  purchaseOrderLineId String?
+  allocatedAmountCents Int     // In GHS base currency minor units
+  allocationBasis     String?  // Explanation e.g. "10/40 units"
+  createdAt           DateTime @default(now())
+
+  importExpense     ImportExpense      @relation(fields: [importExpenseId], references: [id], onDelete: Cascade)
+  product           Product?           @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productVariant    ProductVariant?    @relation(fields: [productVariantId], references: [id], onDelete: SetNull)
+  purchaseOrderLine PurchaseOrderLine? @relation(fields: [purchaseOrderLineId], references: [id], onDelete: SetNull)
+
+  @@index([importExpenseId])
+}
+
+model LandedCostSnapshot {
+  id                      String   @id @default(cuid())
+  purchaseOrderLineId     String
+  productId               String?
+  productVariantId        String?
+  quantity                Int
+  supplierUnitCostBaseCents Int    // GHS minor units
+  allocatedExpenseBaseCents Int    // Total allocated expenses in GHS minor units for this line
+  landedUnitCostBaseCents Int      // supplierUnitCostBaseCents + per-unit allocated expense
+  isEstimated             Boolean  @default(false)
+  allocationSummary       String?
+  calculatedAt            DateTime @default(now())
+
+  purchaseOrderLine PurchaseOrderLine @relation(fields: [purchaseOrderLineId], references: [id], onDelete: Cascade)
+  product           Product?          @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productVariant    ProductVariant?   @relation(fields: [productVariantId], references: [id], onDelete: SetNull)
+
+  @@index([purchaseOrderLineId])
+}
+
+// ============================================================================
+// 13. CUSTOMER PAYMENT ALLOCATIONS & OPERATING EXPENSES
+// ============================================================================
+
+model CustomerPaymentAllocation {
+  id                   String   @id @default(cuid())
+  paymentTransactionId String?
+  importRequestId      String?
+  importQuotationId    String?
+  allocationType       String   @default("DEPOSIT") // DEPOSIT | BALANCE | FULL | REFUND
+  amountCents          Int
+  currency             String   @default("GHS")
+  method               String   @default("MOBILE_MONEY") // MOBILE_MONEY | BANK_TRANSFER | CASH | PAYSTACK | CARD | MOCK
+  reference            String?
+  evidenceUrl          String?
+  status               String   @default("CONFIRMED") // PENDING | CONFIRMED | REVERSED
+  reconciledById       String?
+  paidAt               DateTime @default(now())
+  notes                String?
+  createdAt            DateTime @default(now())
+
+  paymentTransaction PaymentTransaction? @relation(fields: [paymentTransactionId], references: [id], onDelete: SetNull)
+  importRequest      ImportRequest?      @relation(fields: [importRequestId], references: [id], onDelete: Cascade)
+  importQuotation    ImportQuotation?    @relation(fields: [importQuotationId], references: [id], onDelete: SetNull)
+
+  @@index([importRequestId])
+  @@index([paymentTransactionId])
+}
+
+model OperatingExpense {
+  id           String   @id @default(cuid())
+  category     String   // RENT | UTILITIES | MARKETING | STAFF | PACKAGING | DELIVERY | SOFTWARE | OTHER
+  description  String
+  amountCents  Int
+  currency     String   @default("GHS")
+  expenseDate  DateTime @default(now())
+  reference    String?
+  recordedById String?
+  createdAt    DateTime @default(now())
+
+  recordedBy User? @relation(fields: [recordedById], references: [id], onDelete: SetNull)
+
+  @@index([expenseDate])
 }

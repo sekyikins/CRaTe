@@ -3,15 +3,24 @@ import { notFound } from "next/navigation";
 import { CheckCircle2, Package, ArrowRight } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { formatMoney } from "@/lib/money";
+import { getCurrentUser } from "@/lib/auth";
+import { isStaffRole } from "@/lib/permissions";
+import { verifyResourceToken } from "@/lib/security";
 
 export const dynamic = "force-dynamic";
 
 export default async function OrderConfirmationPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ orderNumber: string }>;
+  searchParams: Promise<{ token?: string }>;
 }) {
-  const { orderNumber } = await params;
+  const [{ orderNumber }, { token }, user] = await Promise.all([
+    params,
+    searchParams,
+    getCurrentUser(),
+  ]);
   const order = await prisma.order.findUnique({
     where: { orderNumber },
     include: {
@@ -21,6 +30,13 @@ export default async function OrderConfirmationPage({
   });
 
   if (!order) notFound();
+
+  const isOwner = Boolean(user && order.userId && order.userId === user.id);
+  const isStaff = Boolean(user && isStaffRole(user.role));
+  const hasValidToken = verifyResourceToken("order", order.orderNumber, token);
+  if (order.userId && !isOwner && !isStaff && !hasValidToken) {
+    notFound();
+  }
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">

@@ -3,7 +3,9 @@ import { prisma } from "./prisma";
 export interface StoreConfiguration {
   storeName: string;
   defaultCurrency: string;
-  taxRateBps: number; // basis points, e.g. 800 = 8.00%
+  defaultCountryCode: string;
+  timezone: string;
+  taxRateBps: number; // basis points, e.g. 0 or 800 = 8.00%
   guestCheckoutEnabled: boolean;
   preordersEnabled: boolean;
   deliveryEnabled: boolean;
@@ -11,12 +13,16 @@ export interface StoreConfiguration {
   exchangesEnabled: boolean;
   reservationTtlMinutes: number;
   returnWindowDays: number;
-  paymentProvider: "mock" | "stripe";
+  paymentProvider: "mock" | "paystack" | "stripe";
+  defaultDepositPercent: number;
+  importRequestsEnabled: boolean;
 }
 
 export const DEFAULT_STORE_CONFIG: StoreConfiguration = {
   storeName: "CRaTe",
-  defaultCurrency: process.env.DEFAULT_CURRENCY || "USD",
+  defaultCurrency: process.env.DEFAULT_CURRENCY || "GHS",
+  defaultCountryCode: "GH",
+  timezone: "Africa/Accra",
   taxRateBps: 0,
   guestCheckoutEnabled: true,
   preordersEnabled: true,
@@ -26,7 +32,13 @@ export const DEFAULT_STORE_CONFIG: StoreConfiguration = {
   reservationTtlMinutes: 15,
   returnWindowDays: 30,
   paymentProvider:
-    process.env.PAYMENT_PROVIDER === "stripe" ? "stripe" : "mock",
+    process.env.PAYMENT_PROVIDER === "paystack"
+      ? "paystack"
+      : process.env.PAYMENT_PROVIDER === "stripe"
+      ? "stripe"
+      : "mock",
+  defaultDepositPercent: 50,
+  importRequestsEnabled: true,
 };
 
 export async function getStoreConfig(): Promise<StoreConfiguration> {

@@ -154,8 +154,15 @@ export default function CheckoutPage() {
       }
 
       window.dispatchEvent(new Event("crate-cart-updated"));
+      const token = data.confirmationToken ? `&token=${encodeURIComponent(data.confirmationToken)}` : "";
+      if (data.initiation?.checkoutUrl) {
+        // Paystack will redirect back; include token in our callback URL by persisting in sessionStorage.
+        try { sessionStorage.setItem(`crate_order_token_${data.order.orderNumber}`, data.confirmationToken || ""); } catch {}
+        window.location.href = data.initiation.checkoutUrl;
+        return;
+      }
       router.push(
-        `/payment/result?order=${encodeURIComponent(data.order.orderNumber)}`
+        `/payment/result?order=${encodeURIComponent(data.order.orderNumber)}${token}`
       );
     } catch {
       setError("Network error while placing order");

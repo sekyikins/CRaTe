@@ -14,6 +14,7 @@ import {
   normalizeRole,
 } from "@/lib/permissions";
 import { getEffectivePermissionsForRole } from "@/lib/permissions-store";
+import { checkRateLimit } from "@/lib/security";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -22,6 +23,18 @@ const loginSchema = z.object({
 
 export async function POST(request: Request) {
   try {
+    const ip = request.headers.get("x-forwarded-for") || "local";
+    const limit = checkRateLimit({
+      key: `login:${ip}`,
+      limit: 25,
+      windowMs: 15 * 60 * 1000,
+    });
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: "Too many login attempts. Please try again later." },
+        { status: 429, headers: { "Retry-After": String(limit.retryAfterSec) } }
+      );
+    }
     const body = loginSchema.parse(await request.json());
     const email = body.email.trim().toLowerCase();
 

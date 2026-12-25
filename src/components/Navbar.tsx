@@ -74,21 +74,21 @@ export function Navbar({ initialUser }: { initialUser: NavUser | null }) {
               </span>
               CRaTe
             </Link>
-            <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-zinc-600">
+            <nav className="hidden md:flex items-center gap-5 text-sm font-medium text-zinc-600">
               <Link href="/shop" className="hover:text-zinc-900 transition">
-                Shop
+                Ready Stock
+              </Link>
+              <Link href="/import" className="hover:text-zinc-900 transition">
+                Import Listings
+              </Link>
+              <Link href="/request-import" className="hover:text-zinc-900 transition">
+                Request a Product
               </Link>
               <Link href="/categories" className="hover:text-zinc-900 transition">
                 Categories
               </Link>
-              <Link href="/about" className="hover:text-zinc-900 transition">
-                About
-              </Link>
               <Link href="/faq" className="hover:text-zinc-900 transition">
                 FAQ
-              </Link>
-              <Link href="/contact" className="hover:text-zinc-900 transition">
-                Contact
               </Link>
             </nav>
           </div>

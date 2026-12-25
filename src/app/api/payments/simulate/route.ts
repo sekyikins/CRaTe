@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { processPaymentWebhook } from "@/lib/services/payments";
 import { handleApiError } from "@/lib/api-utils";
+import { isSimulationAllowed } from "@/lib/security";
 
 const simulateSchema = z.object({
   orderNumber: z.string().min(1),
@@ -13,6 +14,12 @@ const simulateSchema = z.object({
 
 export async function POST(request: Request) {
   try {
+    if (!isSimulationAllowed()) {
+      return NextResponse.json(
+        { error: "Payment simulation is disabled in production." },
+        { status: 403 }
+      );
+    }
     const body = simulateSchema.parse(await request.json());
     const order = await prisma.order.findUnique({
       where: { orderNumber: body.orderNumber },

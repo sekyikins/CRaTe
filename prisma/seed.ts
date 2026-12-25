@@ -784,6 +784,62 @@ async function main() {
   console.log("CRaTe seed complete!");
   console.log("  Admin login:    admin@crate.shop / Admin123!");
   console.log("  Customer login: alex@example.com / Customer123!");
+
+  // 9. Idempotent Mini-Importation Demo Data (Listings, Supplier, Batch)
+  const sampleListing = await prisma.importListing.findUnique({
+    where: { slug: "anker-powerbank-20000mah-import" },
+  });
+  if (!sampleListing) {
+    await prisma.importListing.create({
+      data: {
+        title: "Anker 20,000mAh Fast-Charge Power Bank",
+        slug: "anker-powerbank-20000mah-import",
+        description:
+          "Consolidated air-freight import from China to Accra. 65W USB-C PD output suitable for laptops and phones. Request to receive a formal GH₵ quotation.",
+        status: "PUBLISHED",
+        indicativePriceCents: 68000, // GH₵680.00
+        currency: "GHS",
+        minimumQuantity: 1,
+        depositType: "PERCENTAGE",
+        depositValue: 50,
+        originCountry: "CN",
+        requestDeadline: new Date(Date.now() + 14 * 86400000),
+        estimatedArrivalStart: new Date(Date.now() + 25 * 86400000),
+        estimatedArrivalEnd: new Date(Date.now() + 35 * 86400000),
+        imagesJson: JSON.stringify([
+          "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=900&q=80",
+        ]),
+        createdById: admin.id,
+      },
+    });
+  }
+
+  await prisma.supplier.upsert({
+    where: { supplierCode: "SUP-GZ-001" },
+    create: {
+      name: "Guangzhou Apex Electronics Ltd.",
+      supplierCode: "SUP-GZ-001",
+      country: "CN",
+      contactName: "Chen Wei",
+      defaultCurrency: "USD",
+      paymentTerms: "50% deposit before dispatch",
+    },
+    update: {},
+  });
+
+  await prisma.importBatch.upsert({
+    where: { batchNumber: "BCH-ACC-2026-001" },
+    create: {
+      batchNumber: "BCH-ACC-2026-001",
+      name: "Accra Air Cargo Consolidation #1",
+      status: "OPEN_FOR_REQUESTS",
+      originCountry: "CN",
+      destinationCountry: "GH",
+      createdById: admin.id,
+      notes: "Open consolidation batch for small electronics and desk accessories.",
+    },
+    update: {},
+  });
 }
 
 main()

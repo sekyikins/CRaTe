@@ -4,6 +4,7 @@ import { getCurrentUser, getGuestCartToken } from "@/lib/auth";
 import { getOrCreateCart } from "@/lib/services/cart";
 import { createOrderFromCheckout } from "@/lib/services/orders";
 import { handleApiError } from "@/lib/api-utils";
+import { signResourceToken } from "@/lib/security";
 
 const checkoutSchema = z.object({
   customerName: z.string().min(2),
@@ -51,6 +52,8 @@ export async function POST(request: Request) {
       {
         order: result.order,
         payment: result.payment.transaction,
+        initiation: result.payment.initiation,
+        confirmationToken: signResourceToken("order", result.order.orderNumber),
       },
       { status: 201 }
     );

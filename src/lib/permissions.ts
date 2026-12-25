@@ -7,6 +7,7 @@ export type Role =
   | "SUPER_ADMIN";
 
 export type Permission =
+  // Existing commerce & operations
   | "dashboard:view"
   | "orders:read"
   | "orders:manage"
@@ -28,25 +29,65 @@ export type Permission =
   | "discounts:manage"
   | "payments:read"
   | "reports:view"
+  | "reports:export"
   | "settings:read"
   | "settings:manage"
-  | "staff:manage";
+  | "staff:manage"
+  // Mini-importation & procurement (Part 17)
+  | "importListings:read"
+  | "importListings:manage"
+  | "importRequests:read"
+  | "importRequests:manage"
+  | "quotations:read"
+  | "quotations:manage"
+  | "importBatches:read"
+  | "importBatches:manage"
+  | "suppliers:read"
+  | "suppliers:manage"
+  | "purchaseOrders:read"
+  | "purchaseOrders:manage"
+  | "shipments:read"
+  | "shipments:manage"
+  | "importExpenses:read"
+  | "importExpenses:manage"
+  | "receiving:read"
+  | "receiving:manage"
+  | "supplierPayments:read"
+  | "supplierPayments:manage"
+  | "customerPayments:read"
+  | "customerPayments:reconcile"
+  | "finance:read"
+  | "finance:manage";
 
 export type AdminSectionKey =
   | "dashboard"
+  | "reports"
   | "orders"
   | "customers"
   | "products"
   | "inventory"
+  | "discounts"
+  | "importListings"
+  | "importRequests"
+  | "quotations"
+  | "importBatches"
+  | "suppliers"
+  | "purchaseOrders"
+  | "shipments"
+  | "importExpenses"
+  | "receiving"
   | "fulfilment"
   | "collection"
   | "returns"
-  | "discounts"
+  | "finance"
   | "settings"
-  | "staff";
+  | "staff"
+  | "audit";
 
 export const ALL_PERMISSIONS: Array<{ key: Permission; label: string }> = [
   { key: "dashboard:view", label: "Dashboard View" },
+  { key: "reports:view", label: "Reports: View" },
+  { key: "reports:export", label: "Reports: Export CSV" },
   { key: "orders:read", label: "Orders: Read" },
   { key: "orders:manage", label: "Orders: Manage" },
   { key: "orders:cancel", label: "Orders: Cancel" },
@@ -66,7 +107,30 @@ export const ALL_PERMISSIONS: Array<{ key: Permission; label: string }> = [
   { key: "discounts:read", label: "Discounts: Read" },
   { key: "discounts:manage", label: "Discounts: Manage" },
   { key: "payments:read", label: "Payments: Read" },
-  { key: "reports:view", label: "Reports: View" },
+  { key: "importListings:read", label: "Import Listings: Read" },
+  { key: "importListings:manage", label: "Import Listings: Manage" },
+  { key: "importRequests:read", label: "Import Requests: Read" },
+  { key: "importRequests:manage", label: "Import Requests: Manage" },
+  { key: "quotations:read", label: "Quotations: Read" },
+  { key: "quotations:manage", label: "Quotations: Manage" },
+  { key: "importBatches:read", label: "Import Batches: Read" },
+  { key: "importBatches:manage", label: "Import Batches: Manage" },
+  { key: "suppliers:read", label: "Suppliers: Read" },
+  { key: "suppliers:manage", label: "Suppliers: Manage" },
+  { key: "purchaseOrders:read", label: "Purchase Orders: Read" },
+  { key: "purchaseOrders:manage", label: "Purchase Orders: Manage" },
+  { key: "shipments:read", label: "Shipments: Read" },
+  { key: "shipments:manage", label: "Shipments: Manage" },
+  { key: "importExpenses:read", label: "Import Expenses: Read" },
+  { key: "importExpenses:manage", label: "Import Expenses: Manage" },
+  { key: "receiving:read", label: "Goods Receiving: Read" },
+  { key: "receiving:manage", label: "Goods Receiving: Manage" },
+  { key: "supplierPayments:read", label: "Supplier Payments: Read" },
+  { key: "supplierPayments:manage", label: "Supplier Payments: Manage" },
+  { key: "customerPayments:read", label: "Customer Payments: Read" },
+  { key: "customerPayments:reconcile", label: "Customer Payments: Reconcile" },
+  { key: "finance:read", label: "Finance: Read" },
+  { key: "finance:manage", label: "Finance: Manage" },
   { key: "settings:read", label: "Settings: Read" },
   { key: "settings:manage", label: "Settings: Manage" },
   { key: "staff:manage", label: "Staff & Permissions" },
@@ -115,6 +179,8 @@ const SUPPORT_PERMS: Permission[] = [
   "orders:read",
   "returns:read",
   "returns:review",
+  "importRequests:read",
+  "quotations:read",
 ];
 
 const OPERATIONS_PERMS: Permission[] = [
@@ -128,6 +194,11 @@ const OPERATIONS_PERMS: Permission[] = [
   "fulfilment:retry",
   "returns:read",
   "returns:inspect",
+  "importBatches:read",
+  "shipments:read",
+  "shipments:manage",
+  "receiving:read",
+  "receiving:manage",
 ];
 
 const MANAGER_PERMS: Permission[] = Array.from(
@@ -142,11 +213,33 @@ const MANAGER_PERMS: Permission[] = Array.from(
     "discounts:manage",
     "payments:read",
     "reports:view",
+    "importListings:read",
+    "importListings:manage",
+    "importRequests:manage",
+    "quotations:manage",
+    "importBatches:manage",
+    "suppliers:read",
+    "suppliers:manage",
+    "purchaseOrders:read",
+    "purchaseOrders:manage",
+    "importExpenses:read",
+    "importExpenses:manage",
+    "customerPayments:read",
+    "customerPayments:reconcile",
   ])
 );
 
 const ADMIN_PERMS: Permission[] = Array.from(
-  new Set<Permission>([...MANAGER_PERMS, "settings:read", "settings:manage"])
+  new Set<Permission>([
+    ...MANAGER_PERMS,
+    "supplierPayments:read",
+    "supplierPayments:manage",
+    "finance:read",
+    "finance:manage",
+    "reports:export",
+    "settings:read",
+    "settings:manage",
+  ])
 );
 
 const SUPER_ADMIN_PERMS: Permission[] = Array.from(
@@ -230,21 +323,40 @@ export function getAuthorizedAdminNavigation(
             : "Operations Overview",
           requiredPermission: "dashboard:view",
         },
+        {
+          key: "reports",
+          label: "Reports & Exports",
+          requiredPermission: "reports:view",
+        },
       ],
     },
     {
-      group: "Commerce & Support",
+      group: "Commerce",
       items: [
         { key: "orders", label: "Orders", requiredPermission: "orders:read" },
         { key: "customers", label: "Customers", requiredPermission: "customers:read" },
         { key: "products", label: "Products", requiredPermission: "products:read" },
-        { key: "inventory", label: "Inventory & Ledger", requiredPermission: "inventory:read" },
         { key: "discounts", label: "Discounts & Promos", requiredPermission: "discounts:read" },
       ],
     },
     {
-      group: "Fulfilment & Returns",
+      group: "Importation",
       items: [
+        { key: "importListings", label: "Import Listings", requiredPermission: "importListings:read" },
+        { key: "importRequests", label: "Import Requests", requiredPermission: "importRequests:read" },
+        { key: "quotations", label: "Quotations", requiredPermission: "quotations:read" },
+        { key: "importBatches", label: "Import Batches", requiredPermission: "importBatches:read" },
+        { key: "suppliers", label: "Suppliers", requiredPermission: "suppliers:read" },
+        { key: "purchaseOrders", label: "Purchase Orders", requiredPermission: "purchaseOrders:read" },
+        { key: "shipments", label: "Shipments", requiredPermission: "shipments:read" },
+        { key: "importExpenses", label: "Import Expenses", requiredPermission: "importExpenses:read" },
+        { key: "receiving", label: "Goods Receiving", requiredPermission: "receiving:read" },
+      ],
+    },
+    {
+      group: "Operations",
+      items: [
+        { key: "inventory", label: "Inventory & Ledger", requiredPermission: "inventory:read" },
         { key: "fulfilment", label: "Fulfilment Queue", requiredPermission: "fulfilment:read" },
         {
           key: "collection",
@@ -260,10 +372,17 @@ export function getAuthorizedAdminNavigation(
       ],
     },
     {
+      group: "Finance",
+      items: [
+        { key: "finance", label: "Finance & Reconciliation", requiredPermission: "finance:read" },
+      ],
+    },
+    {
       group: "System",
       items: [
         { key: "settings", label: "Configuration & Integrations", requiredPermission: "settings:read" },
         { key: "staff", label: "Staff & Permissions", requiredPermission: "staff:manage" },
+        { key: "audit", label: "Audit History", requiredPermission: "settings:read" },
       ],
     },
   ];

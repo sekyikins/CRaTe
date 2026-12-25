@@ -22,8 +22,21 @@ import {
   X,
   ChevronRight,
   MessageSquare,
+  Globe,
+  FileText,
+  Layers,
+  Building2,
+  ClipboardList,
+  Ship,
+  Receipt,
+  PackageCheck,
+  BarChart3,
+  Wallet,
+  History,
 } from "lucide-react";
 import { formatMoney } from "@/lib/money";
+import { ImportationSections } from "@/components/staff/ImportationSections";
+import { FinanceAndReportsSections } from "@/components/staff/FinanceAndReportsSections";
 import {
   ALL_PERMISSIONS,
   CONFIGURABLE_STAFF_ROLES,
@@ -44,16 +57,28 @@ interface AdminUser {
 
 const SECTION_ICONS: Record<AdminSectionKey, React.ReactNode> = {
   dashboard: <LayoutDashboard className="h-4 w-4" />,
+  reports: <BarChart3 className="h-4 w-4" />,
   orders: <ShoppingCart className="h-4 w-4" />,
   customers: <Users className="h-4 w-4" />,
   products: <Package className="h-4 w-4" />,
   inventory: <Boxes className="h-4 w-4" />,
+  discounts: <Tag className="h-4 w-4" />,
+  importListings: <Globe className="h-4 w-4" />,
+  importRequests: <MessageSquare className="h-4 w-4" />,
+  quotations: <FileText className="h-4 w-4" />,
+  importBatches: <Layers className="h-4 w-4" />,
+  suppliers: <Building2 className="h-4 w-4" />,
+  purchaseOrders: <ClipboardList className="h-4 w-4" />,
+  shipments: <Ship className="h-4 w-4" />,
+  importExpenses: <Receipt className="h-4 w-4" />,
+  receiving: <PackageCheck className="h-4 w-4" />,
   fulfilment: <Truck className="h-4 w-4" />,
   collection: <CheckCircle2 className="h-4 w-4" />,
   returns: <RotateCcw className="h-4 w-4" />,
-  discounts: <Tag className="h-4 w-4" />,
+  finance: <Wallet className="h-4 w-4" />,
   settings: <Settings className="h-4 w-4" />,
   staff: <ShieldCheck className="h-4 w-4" />,
+  audit: <History className="h-4 w-4" />,
 };
 
 export function AdminWorkspaceClient({
@@ -1706,6 +1731,26 @@ export function AdminWorkspaceClient({
                 </div>
               </div>
             </div>
+          )}
+
+          {/* MINI-IMPORTATION & PROCUREMENT MODULES */}
+          {[
+            "importListings",
+            "importRequests",
+            "quotations",
+            "importBatches",
+            "suppliers",
+            "purchaseOrders",
+            "shipments",
+            "importExpenses",
+            "receiving",
+          ].includes(section) && (
+            <ImportationSections section={section} can={can} notify={notify} />
+          )}
+
+          {/* FINANCE, REPORTS & AUDIT MODULES */}
+          {["finance", "reports", "audit"].includes(section) && (
+            <FinanceAndReportsSections section={section} can={can} notify={notify} />
           )}
         </main>
       </div>

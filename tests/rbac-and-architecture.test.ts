@@ -107,15 +107,24 @@ describe("CRaTe Role-Based & Configurable Permissions Matrix", () => {
     const supportKeys = getAuthorizedAdminNavigation("SUPPORT_AGENT").flatMap((g) =>
       g.items.map((i) => i.key)
     );
-    expect(supportKeys).toEqual(["orders", "customers", "returns"]);
+    expect(supportKeys).toContain("orders");
+    expect(supportKeys).toContain("customers");
+    expect(supportKeys).toContain("importRequests");
+    expect(supportKeys).toContain("quotations");
+    expect(supportKeys).toContain("returns");
+    expect(supportKeys).not.toContain("finance");
+    expect(supportKeys).not.toContain("settings");
 
     const opsWithoutCollection = getAuthorizedAdminNavigation("OPERATIONS_STAFF", {
       collectionEnabled: false,
     }).flatMap((g) => g.items.map((i) => i.key));
     expect(opsWithoutCollection).not.toContain("collection");
+    expect(opsWithoutCollection).toContain("receiving");
+    expect(opsWithoutCollection).toContain("shipments");
 
     expect(hasPermission("MANAGER", "returns:refund")).toBe(true);
     expect(hasPermission("MANAGER", "settings:manage")).toBe(false);
+    expect(hasPermission("ADMIN", "finance:manage")).toBe(true);
     expect(hasPermission("ADMIN", "settings:manage")).toBe(true);
     expect(hasPermission("ADMIN", "staff:manage")).toBe(false);
     expect(hasPermission("SUPER_ADMIN", "staff:manage")).toBe(true);
