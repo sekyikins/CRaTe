@@ -885,3 +885,51 @@ export async function recordImportRequestPayment(params: {
     return { allocation, nextStatus, newNetPaid };
   });
 }
+
+
+export async function getImportRequestForGuest(params: { requestNumber: string; accessToken: string }) {
+  const req = await prisma.importRequest.findUnique({
+    where: { requestNumber: params.requestNumber.trim() },
+    include: {
+      lines: true,
+      quotations: { orderBy: { version: "desc" } },
+      activities: { orderBy: { createdAt: "desc" }, take: 30 },
+      paymentAllocations: { where: { status: "CONFIRMED" }, orderBy: { paidAt: "desc" } },
+      importListing: { select: { id: true, title: true, slug: true } },
+    },
+  });
+  if (!req || !req.accessTokenHash) {
+    throw new DomainError("Import request not found.", 404);
+  }
+  const ok = req.accessTokenHash === hashToken(params.accessToken);
+  if (!ok) throw new DomainError("Invalid tracking token.", 403);
+  const balance = await getImportRequestBalanceSummary(req.id);
+  return { ...req, balance };
+}
+
+export async function claimImportRequestToAccount(params: { requestNumber: string; accessToken: string; customerId: string }) {
+  return prisma.$transaction(async (tx) => {
+    const req = await tx.importRequest.findUnique({ where: { requestNumber: params.requestNumber.trim() } });
+    if (!req || !req.accessTokenHash) throw new DomainError("Import request not found.", 404);
+    if (req.accessTokenHash !== hashToken(params.accessToken)) throw new DomainError("Invalid tracking token.", 403);
+    if (req.customerId && req.customerId !== params.customerId) {
+      throw new DomainError("This request is already linked to a different account.", 409);
+    }
+    const updated = await tx.importRequest.update({
+      where: { id: req.id },
+      data: { customerId: params.customerId, accessTokenHash: null },
+    });
+    await tx.importRequestActivity.create({
+      data: {
+        importRequestId: req.id,
+        actorId: params.customerId,
+        actorType: "CUSTOMER",
+        action: "REQUEST_CLAIMED",
+        previousStatus: req.status,
+        newStatus: req.status,
+        message: "Guest import request was linked to a customer account.",
+      },
+    });
+    return updated;
+  });
+}

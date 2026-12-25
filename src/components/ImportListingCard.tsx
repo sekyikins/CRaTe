@@ -39,6 +39,7 @@ export function ImportListingCard({
   const [guestPhone, setGuestPhone] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [resultRef, setResultRef] = useState<string | null>(null);
+  const [guestToken, setGuestToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -70,6 +71,7 @@ export function ImportListingCard({
         return;
       }
       setResultRef(data.importRequest.requestNumber);
+      setGuestToken(data.guestAccessToken || null);
       setOpen(false);
     } catch {
       setError("Network error while submitting request.");
@@ -139,10 +141,15 @@ export function ImportListingCard({
                 <Link href="/account" className="underline font-semibold">
                   Track in My Account
                 </Link>
+              ) : guestToken ? (
+                <Link href={`/request-import/track?ref=${encodeURIComponent(resultRef || "")}&token=${encodeURIComponent(guestToken)}`} className="underline font-semibold">
+                  Track this request
+                </Link>
               ) : (
                 "Our team will contact you with your formal quotation."
               )}
             </p>
+            {guestToken && <p className="font-mono break-all text-[10px] text-emerald-800">Token: {guestToken}</p>}
           </div>
         ) : (
           <button

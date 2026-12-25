@@ -21,6 +21,7 @@ export default function RequestImportPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+  const [guestAccessToken, setGuestAccessToken] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/auth/me")
@@ -66,6 +67,7 @@ export default function RequestImportPage() {
         return;
       }
       setSubmittedRef(data.importRequest.requestNumber);
+      setGuestAccessToken(data.guestAccessToken || null);
     } catch {
       setError("Network error while submitting request.");
     } finally {
@@ -87,8 +89,20 @@ export default function RequestImportPage() {
           </p>
           <p className="text-xs text-zinc-500">
             Our sourcing team will review your item, confirm supplier pricing, and
-            prepare a formal quotation in Ghana Cedis (GH₵).
+            prepare a formal quotation in Ghana Cedis (GHS).
           </p>
+          {guestAccessToken && (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-left text-xs text-amber-950 space-y-2">
+              <p className="font-semibold">Save your tracking token (required for guest tracking)</p>
+              <p className="font-mono break-all">{guestAccessToken}</p>
+              <Link
+                href={`/request-import/track?ref=${encodeURIComponent(submittedRef || "")}&token=${encodeURIComponent(guestAccessToken)}`}
+                className="inline-block underline font-semibold"
+              >
+                Open tracking page
+              </Link>
+            </div>
+          )}
           <div className="pt-3 flex justify-center gap-3">
             {user && (
               <Link
