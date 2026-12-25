@@ -47,16 +47,34 @@ export async function GET() {
   }
 }
 
+const createRequestSchema = z.object({
+  sourceType: z.enum(["ADVERTISED_LISTING", "CUSTOM"]).default("CUSTOM"),
+  importListingId: z.string().nullable().optional(),
+  customerNotes: z.string().max(2000).nullable().optional(),
+  lines: z.array(z.object({
+    productId: z.string().nullable().optional(),
+    productVariantId: z.string().nullable().optional(),
+    description: z.string().min(2).max(500),
+    productUrl: z.string().max(1000).nullable().optional(),
+    referenceImages: z.array(z.string().max(1000)).max(5).optional(),
+    specifications: z.record(z.string()).optional(),
+    requestedQuantity: z.number().int().min(1).max(1000),
+  })).min(1).max(20),
+});
+
 export async function POST(request: Request) {
   try {
     const user = await requireUser();
-    const body = await request.json();
+    const body = createRequestSchema.parse(await request.json());
     const result = await createImportRequest({
-      ...body,
       customerId: user.id,
       guestName: user.fullName,
       guestEmail: user.email,
       guestPhone: user.phone,
+      sourceType: body.sourceType,
+      importListingId: body.importListingId ?? null,
+      customerNotes: body.customerNotes ?? null,
+      lines: body.lines,
     });
     return NextResponse.json({ importRequest: result.request }, { status: 201 });
   } catch (err) {

@@ -1074,7 +1074,7 @@ export function AdminWorkspaceClient({
                       onChange={(e) => setAdjType(e.target.value as any)}
                       className="rounded-lg border border-stone-300 px-3 py-2 text-sm bg-white"
                     >
-                      <option value="RECEIVE">Receive Stock</option>
+                      <option value="RECEIVE">Direct Receive Goods (no procurement)</option>
                       <option value="ADJUSTMENT">Manual Adjustment</option>
                       <option value="DAMAGE">Mark Damaged</option>
                     </select>

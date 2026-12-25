@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Calendar, Globe, PackagePlus, CheckCircle2 } from "lucide-react";
 import { formatMoney } from "@/lib/money";
 import { formatBusinessDate } from "@/lib/ghana";
+import { ShareButtons } from "@/components/ShareButtons";
 
 export interface PublicImportListingItem {
   id: string;
@@ -103,6 +104,9 @@ export function ImportListingCard({
         <div>
           <h3 className="text-base font-bold text-zinc-900">{listing.title}</h3>
           <p className="mt-1 text-xs text-zinc-600 line-clamp-2">{listing.description}</p>
+          <div className="mt-2">
+            <ShareButtons title={listing.title} path={`/import?listing=${listing.slug}`} />
+          </div>
         </div>
 
         <div className="text-xs text-zinc-600 space-y-1">

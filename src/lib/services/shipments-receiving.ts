@@ -35,8 +35,20 @@ export async function createImportShipment(params: {
       }
       const line = await tx.purchaseOrderLine.findUnique({
         where: { id: alloc.purchaseOrderLineId },
+        include: { shipmentAllocations: true, purchaseOrder: true },
       });
       if (!line) throw new DomainError("Purchase order line not found.", 404);
+      if (line.purchaseOrder.importBatchId !== batch.id) {
+        throw new DomainError("PO line does not belong to the selected batch.", 400);
+      }
+      const alreadyShipped = line.shipmentAllocations.reduce((s, a) => s + a.quantityShipped, 0);
+      if (alreadyShipped + alloc.quantityShipped > line.quantityOrdered) {
+        throw new DomainError(
+          `Cannot ship more than ordered quantity for "${line.description}" (ordered ${line.quantityOrdered}, already shipped ${alreadyShipped}).`,
+          400,
+          "OVER_SHIP_BLOCKED"
+        );
+      }
     }
 
     const shipment = await tx.importShipment.create({
@@ -390,8 +402,19 @@ export async function receiveImportShipment(params: {
         include: { purchaseOrder: true },
       });
       if (!poLine) throw new DomainError("Purchase order line not found.", 404);
+      if (poLine.purchaseOrder.importBatchId !== shipment.importBatchId) {
+        throw new DomainError("Purchase order line does not belong to this shipment batch.", 400);
+      }
 
       const newQtyReceived = poLine.quantityReceived + rLine.receivedQuantity;
+      const allowedMax = poLine.quantityOrdered + rLine.excessQuantity;
+      if (newQtyReceived > allowedMax) {
+        throw new DomainError(
+          `Received quantity exceeds ordered quantity for "${poLine.description}" (ordered ${poLine.quantityOrdered}, already received ${poLine.quantityReceived}, attempting ${rLine.receivedQuantity}).`,
+          400,
+          "OVER_RECEIVE_BLOCKED"
+        );
+      }
       await tx.purchaseOrderLine.update({
         where: { id: poLine.id },
         data: { quantityReceived: newQtyReceived },

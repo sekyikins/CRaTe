@@ -1,19 +1,19 @@
-# CRaTe — Physical-Products E-Commerce Platform
+# CRaTe - Ghana Physical-Products Commerce + Mini-Importation
 
-CRaTe is a full-stack physical-products e-commerce platform built with **Next.js (App Router, TypeScript)**, **Tailwind CSS**, **Prisma ORM**, and **Vitest**.
+CRaTe is a full-stack commerce platform built with **Next.js (App Router, TypeScript)**, **Tailwind CSS**, **Prisma ORM**, and **Vitest** for a Ghana-first (Accra) business.
 
-## Key Capabilities
+## What the system covers
 
-- **Public Storefront:** Homepage, Shop (search, category/brand/stock filters, sorting), Categories, Product Details (gallery, variants, live stock/preorder/out-of-stock indicators, specifications, related items), Persistent Shopping Cart (authenticated + guest token with merge on login), Guided Multi-Step Checkout, Payment Result, Order Confirmation, and About/Contact/FAQ/Terms/Privacy pages.
-- **Customer Account Portal (`/account`):** Strictly user-scoped Profile, Saved Addresses, Order History & Tracking, Payment History, Returns & Refund Requests, and Notifications.
-- **Inventory & Reservation Engine:** Immutable `InventoryMovement` ledger, concurrency-safe atomic stock reservations (`UPDATE ... WHERE available >= qty`), configurable reservation TTL, expiry sweeps, and explicit post-return inspection before restocking.
-- **Separate Lifecycles:** Independent `orderStatus`, `paymentStatus`, and `fulfilmentStatus` tracking, with collection orders cleanly bypassing courier/dispatch steps.
-- **Provider-Independent Fulfilment & Payments:** Working `ManualFulfilmentProvider`, `MockExternalFulfilmentProvider`, and `MockPaymentProvider` out of the box, plus a `StripePaymentProvider` adapter interface.
-- **Config-Aware Admin Portal (`/admin`):** Dynamically hides disabled modules (e.g., Collection Counter, Exchanges) based on `StoreSetting`.
+- **Storefront:** Home, Shop (search/filter/sort), Categories, Product details (gallery/variants/stock/preorder), cart (guest + authenticated merge), checkout, payment result, order confirmation, about/contact/FAQ/policy pages.
+- **Customer account (`/account`):** profile, addresses, orders/tracking, payments, returns/refunds, notifications, import requests.
+- **Inventory:** immutable `InventoryMovement` ledger, atomic reservation (`UPDATE ... WHERE available >= qty`), reservation TTL/expiry sweep, explicit post-return inspection before restock.
+- **Separate lifecycles:** `orderStatus`, `paymentStatus`, `fulfilmentStatus`; collection orders bypass courier dispatch.
+- **Mini-importation:** admin/customer import listings, import requests (guest or signed-in), quotations, deposit/full payments, import batches/POs/supplier payments, shipments, landed cost allocation, goods receiving (partial/damaged/excess, idempotency key), request-to-shipment tracking.
+- **Mode A (ready stock, no procurement):** use Admin Inventory **Direct Receive Goods (no procurement)** / inventory receive API to receive stock directly into the same inventory ledger, then publish and sell normally (no PO/shipment/import batch required).
+- **Mode B (mini-importation):** request -> quotation -> acceptance/deposit -> sourcing batch/PO -> supplier payment -> shipment/expenses -> receive to inventory -> allocate landed cost -> fulfill pickup/delivery.
+- **Payments:** Paystack is the production online provider (initialize + server verify + webhook idempotency/amount-currency validation). Manual MoMo/bank transfer/cash reconciliation remains supported. Mock/simulated payments are dev/test only and blocked when simulation is not allowed.
 
----
-
-## Quick Start
+## Quick start
 
 ```bash
 npm install
@@ -23,43 +23,46 @@ npm run db:seed
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open http://localhost:3000.
 
-### Seeded Role Demo Accounts
-- **Super Administrator:** `admin@crate.shop` / `Admin123!` (Full access + Staff & Permissions)
-- **Manager:** `manager@crate.shop` / `Admin123!` (Dashboard, Orders + Cancel, Customers, Products, Inventory, Fulfilment, Returns + Refunds, Discounts)
-- **Operations Staff:** `staff@crate.shop` / `Admin123!` (Operations Overview, Orders, Inventory & Ledger, Fulfilment Queue, Collection Counter, Returns Inspection)
-- **Support Agent:** `support@crate.shop` / `Admin123!` (Customer Directory & Assistance, Orders view, Returns Review)
-- **Customer:** `alex@example.com` / `Customer123!` (Customer Workspace `/account` only)
+### Seeded demo accounts
+- **Super Administrator:** `admin@crate.shop` / `Admin123!`
+- **Manager:** `manager@crate.shop` / `Admin123!`
+- **Operations Staff:** `staff@crate.shop` / `Admin123!`
+- **Support Agent:** `support@crate.shop` / `Admin123!`
+- **Customer:** `alex@example.com` / `Customer123!`
 
-### Application Layout Separation (Next.js App Router Route Groups)
-- `src/app/layout.tsx` — Root infrastructure only (`<html>`, `<body>`, global styles; no navigation or footer).
-- `src/app/(storefront)/layout.tsx` — Public storefront chrome (`Navbar` + storefront pages + `Footer`).
-- `src/app/(authentication)/layout.tsx` — Centered authentication & access-denied layout (`/login`, `/access-denied`).
-- `src/app/(customer-account)/layout.tsx` — Server-guarded Customer Workspace (`CustomerShell`, no storefront footer or marketing navigation).
-- `src/app/(staff-portal)/layout.tsx` — Server-guarded Staff & Administration Portal (configurable permission-filtered sidebar, topbar, breadcrumbs, mobile drawer; zero storefront components).
+## Configuration (Ghana / production posture)
 
-### Running Automated Tests (All 21 Scenarios)
+Set in `.env` (see `.env.example`):
+- `DEFAULT_CURRENCY=GHS`, `DEFAULT_COUNTRY_CODE=GH`, `BUSINESS_TIMEZONE=Africa/Accra`
+- `PAYMENT_PROVIDER=paystack` for live online payments
+- `PAYSTACK_SECRET_KEY` / `PAYSTACK_PUBLIC_KEY` and `APP_URL` (or `NEXT_PUBLIC_APP_URL`) for Paystack callback/verification
+- `PAYMENT_PROVIDER=mock` only for local dev/test; simulated payment endpoints are server-gated
+
+## Guest import request tracking
+
+Guest import requests return a one-time tracking token. Guests can track status at `/request-import/track` using request reference + token, and can link the request to an account after sign-in (token is hash-stored server-side).
+
+## Database safety / migration plan (no force-reset)
+
+Current dev DB is SQLite and schema is currently synchronized via Prisma schema (`prisma migrate diff` from DB to schema reports no drift). There are no Prisma migration files yet.
+
+Safe incremental plan (run on a DB copy first, never `--force-reset`):
+1. Copy `prisma/dev.db` to a temp file.
+2. Run `npx prisma migrate diff --from-url "file:./<copy>.db" --to-schema-datamodel prisma/schema.prisma --script` and review SQL.
+3. Baseline/create migration with `prisma migrate dev --create-only` (or `migrate diff --from-empty --to-schema-datamodel ... --script` for initial SQL) and review.
+4. Apply with `prisma migrate deploy` in staging/prod; for existing non-migrated DB use `prisma migrate resolve --applied <migration>` as appropriate.
+5. Take backup before apply; preserve data.
+
+## Validation
+
 ```bash
 npm test
+npm run build
 ```
 
-### Switching to Production PostgreSQL
-1. In `prisma/schema.prisma`, change `provider = "sqlite"` to `provider = "postgresql"`.
-2. Set `DATABASE_URL` in `.env` to your PostgreSQL connection string.
-3. Run `npx prisma migrate deploy`.
+## Notes / remaining operational integrations
 
----
-
-## Integrations Requiring Future Business Decisions & Credentials
-
-Per Section 10 of the Implementation Addendum, no external courier, warehouse, dropshipping, or browser-automation workflows have been invented as confirmed requirements. The following adapters are architected behind clean interfaces and require business selection & live credentials before activation:
-
-| Subsystem | Adapter / Interface | Required Decision & Credentials |
-|---|---|---|
-| **Live Payments** | `StripePaymentProvider` (`src/lib/services/payments.ts`) | Confirm payment gateway (Stripe or regional alternative); set `PAYMENT_PROVIDER=stripe`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`. |
-| **External Couriers** | `FulfilmentProvider` (`src/lib/services/fulfilment.ts`) | Select carrier(s) (e.g., DHL, FedEx, UPS, local courier); supply API keys, account numbers, and tracking webhook secrets. |
-| **3PL / Warehouse (WMS)** | `FulfilmentProvider` (`wms-placeholder`) | Confirm owned vs. 3PL warehouse partner; supply WMS API endpoint, warehouse codes, and stock sync webhook credentials. |
-| **Dropshipping Suppliers** | `FulfilmentProvider` | Confirm supplier agreements, SKU mapping, and supplier order submission API credentials. |
-| **Browser Automation** | `FulfilmentProvider` (optional) | Only if authorized for a specific external supplier portal lacking an API; requires Playwright runtime and explicit supplier credentials. |
-| **Transactional Email / SMS** | `Notification` table (`src/lib/services/*`) | Select provider (Resend, SendGrid, Postmark, Twilio) and configure sender domain & API key. |
+- Real SMS/email provider, real courier/3PL, and live Paystack credentials are environment/business decisions.
+- Manual reconciliation remains available for MoMo/bank/cash; online card/MoMo via Paystack uses verify/webhook confirmation.

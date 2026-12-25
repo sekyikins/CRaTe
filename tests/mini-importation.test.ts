@@ -400,4 +400,45 @@ describe("CRaTe Mini-Importation Platform — End-to-End Business Workflows", ()
     expect(fin.procurementAndPayables.supplierLiabilitiesBaseCents).toBe(67500);
     expect(fin.procurementAndPayables.actualImportExpensesCents).toBe(70000);
   });
+
+  it("blocks over-ship and over-receive (Mode B guardrails)", async () => {
+    const { createProduct } = await import("@/lib/services/catalogue");
+    const { createSupplier } = await import("@/lib/services/suppliers");
+    const { createPurchaseOrder } = await import("@/lib/services/procurement");
+    const { createImportShipment, receiveImportShipment } = await import("@/lib/services/shipments-receiving");
+
+    const product = await createProduct({
+      name: "Guardrail Item",
+      basePriceCents: 10000,
+      salePriceCents: 10000,
+      categoryId: "cat-general",
+      images: ["https://example.com/g.png"],
+      initialStock: 0,
+      isImportOnly: true,
+    } as any);
+    const supplier = await createSupplier({ name: "Guard Supplier" } as any);
+    const batch = await prisma.importBatch.create({ data: { batchNumber: "BATCH-GUARD-1", sourceCountry: "China", destination: "Accra", status: "PO_CREATED" } });
+    const po = await createPurchaseOrder({
+      supplierId: supplier.id,
+      importBatchId: batch.id,
+      lines: [{ productId: product.id, description: "Guardrail Item", quantityOrdered: 5, unitCostBaseCents: 5000 }],
+    } as any);
+    const lineId = po.lines[0].id;
+
+    await expect(createImportShipment({
+      importBatchId: batch.id,
+      allocations: [{ purchaseOrderLineId: lineId, quantityShipped: 6 }],
+    } as any)).rejects.toMatchObject({ code: "OVER_SHIP_BLOCKED" });
+
+    const shipment = await createImportShipment({
+      importBatchId: batch.id,
+      allocations: [{ purchaseOrderLineId: lineId, quantityShipped: 5 }],
+    } as any);
+
+    await expect(receiveImportShipment({
+      shipmentId: shipment.id,
+      idempotencyKey: "grn-over-1",
+      lines: [{ purchaseOrderLineId: lineId, expectedQuantity: 5, receivedQuantity: 6 }],
+    } as any)).rejects.toMatchObject({ code: "OVER_RECEIVE_BLOCKED" });
+  });
 });
