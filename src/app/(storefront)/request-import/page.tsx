@@ -78,21 +78,21 @@ export default function RequestImportPage() {
   if (submittedRef) {
     return (
       <div className="mx-auto max-w-xl px-4 py-20 text-center">
-        <div className="rounded-2xl border border-emerald-200 bg-white p-8 space-y-4 shadow-sm">
+        <div className="rounded-none border border-stock/30 bg-white p-8 space-y-4 shadow-none">
           <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600" />
-          <h1 className="text-2xl font-bold text-zinc-900">
+          <h1 className="text-2xl font-bold text-foreground">
             Sourcing Request Submitted
           </h1>
-          <p className="text-sm text-zinc-600">
+          <p className="text-sm text-muted-foreground">
             Reference Number:{" "}
-            <strong className="font-mono text-zinc-900">{submittedRef}</strong>
+            <strong className="font-mono text-foreground">{submittedRef}</strong>
           </p>
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-muted-foreground">
             Our sourcing team will review your item, confirm supplier pricing, and
             prepare a formal quotation in Ghana Cedis (GHS).
           </p>
           {guestAccessToken && (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-left text-xs text-amber-950 space-y-2">
+            <div className="rounded-none border border-preorder/30 bg-amber-50 p-3 text-left text-xs text-amber-950 space-y-2">
               <p className="font-semibold">Save your tracking token (required for guest tracking)</p>
               <p className="font-mono break-all">{guestAccessToken}</p>
               <Link
@@ -107,14 +107,14 @@ export default function RequestImportPage() {
             {user && (
               <Link
                 href="/account"
-                className="rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white"
+                className="rounded-none bg-foreground px-5 py-2.5 text-sm font-semibold text-white"
               >
                 View My Import Requests
               </Link>
             )}
             <Link
               href="/shop"
-              className="rounded-full border border-stone-300 px-5 py-2.5 text-sm font-semibold text-zinc-900"
+              className="rounded-none border border-border px-5 py-2.5 text-sm font-semibold text-foreground"
             >
               Browse Ready Stock
             </Link>
@@ -126,13 +126,13 @@ export default function RequestImportPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-      <div className="flex items-center gap-2 text-amber-700 text-xs font-semibold uppercase tracking-wider">
+      <div className="flex items-center gap-2 text-preorder text-xs font-semibold uppercase tracking-wider">
         <Globe className="h-4 w-4" /> Custom Product Sourcing
       </div>
-      <h1 className="mt-2 text-3xl font-bold tracking-tight text-zinc-900">
+      <h1 className="mt-2 text-3xl font-bold tracking-tight text-foreground">
         Request a Product for Importation
       </h1>
-      <p className="mt-2 text-sm text-zinc-600">
+      <p className="mt-2 text-sm text-muted-foreground">
         Found a product abroad that isn&apos;t in our ready-stock shop? Share the
         details below and we&apos;ll send you a formal GH₵ quotation including
         estimated shipping &amp; clearing.
@@ -140,23 +140,23 @@ export default function RequestImportPage() {
 
       <form
         onSubmit={handleSubmit}
-        className="mt-8 rounded-2xl border border-stone-200 bg-white p-6 space-y-5"
+        className="mt-8 rounded-none border border-border bg-white p-6 space-y-5"
       >
         {!user && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pb-4 border-b border-stone-200">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pb-4 border-b border-border">
             <div>
-              <label className="block text-xs font-semibold text-zinc-700">
+              <label className="block text-xs font-semibold text-foreground">
                 Full Name *
               </label>
               <input
                 required
                 value={guestName}
                 onChange={(e) => setGuestName(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-none border border-border px-3 py-2 text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-zinc-700">
+              <label className="block text-xs font-semibold text-foreground">
                 Email Address *
               </label>
               <input
@@ -164,11 +164,11 @@ export default function RequestImportPage() {
                 required
                 value={guestEmail}
                 onChange={(e) => setGuestEmail(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-none border border-border px-3 py-2 text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-zinc-700">
+              <label className="block text-xs font-semibold text-foreground">
                 Ghana Phone *
               </label>
               <input
@@ -176,14 +176,14 @@ export default function RequestImportPage() {
                 placeholder="0241234567"
                 value={guestPhone}
                 onChange={(e) => setGuestPhone(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-none border border-border px-3 py-2 text-sm"
               />
             </div>
           </div>
         )}
 
         <div>
-          <label className="block text-xs font-semibold text-zinc-700">
+          <label className="block text-xs font-semibold text-foreground">
             Product Name &amp; Description *
           </label>
           <input
@@ -191,13 +191,13 @@ export default function RequestImportPage() {
             placeholder="e.g. Ergonomic Wireless Mechanical Keyboard (75% layout)"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-none border border-border px-3 py-2 text-sm"
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-zinc-700">
+            <label className="block text-xs font-semibold text-foreground">
               Product URL (optional)
             </label>
             <input
@@ -205,11 +205,11 @@ export default function RequestImportPage() {
               placeholder="https://..."
               value={productUrl}
               onChange={(e) => setProductUrl(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-none border border-border px-3 py-2 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-zinc-700">
+            <label className="block text-xs font-semibold text-foreground">
               Reference Image URL (optional)
             </label>
             <input
@@ -217,14 +217,14 @@ export default function RequestImportPage() {
               placeholder="https://..."
               value={referenceImage}
               onChange={(e) => setReferenceImage(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-none border border-border px-3 py-2 text-sm"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-zinc-700">
+            <label className="block text-xs font-semibold text-foreground">
               Quantity *
             </label>
             <input
@@ -233,43 +233,43 @@ export default function RequestImportPage() {
               min={1}
               value={quantity}
               onChange={(e) => setQuantity(parseInt(e.target.value, 10) || 1)}
-              className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-none border border-border px-3 py-2 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-zinc-700">
+            <label className="block text-xs font-semibold text-foreground">
               Brand
             </label>
             <input
               value={brand}
               onChange={(e) => setBrand(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-none border border-border px-3 py-2 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-zinc-700">
+            <label className="block text-xs font-semibold text-foreground">
               Colour
             </label>
             <input
               value={colour}
               onChange={(e) => setColour(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-none border border-border px-3 py-2 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-zinc-700">
+            <label className="block text-xs font-semibold text-foreground">
               Size / Model
             </label>
             <input
               value={size}
               onChange={(e) => setSize(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-none border border-border px-3 py-2 text-sm"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-zinc-700">
+          <label className="block text-xs font-semibold text-foreground">
             Additional Instructions
           </label>
           <textarea
@@ -277,12 +277,12 @@ export default function RequestImportPage() {
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Preferred shipping method (Air/Sea), urgency, or alternatives..."
-            className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-none border border-border px-3 py-2 text-sm"
           />
         </div>
 
         {error && (
-          <p className="rounded-lg bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-700 font-medium">
+          <p className="rounded-none bg-red-50 border border-destructive/30 px-3 py-2 text-xs text-destructive font-medium">
             {error}
           </p>
         )}
@@ -290,9 +290,9 @@ export default function RequestImportPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 py-3 text-sm font-semibold text-white hover:bg-zinc-800 disabled:opacity-50"
+          className="w-full h-12 inline-flex items-center justify-center gap-2 bg-foreground text-xs font-semibold uppercase tracking-widest text-primary-foreground hover:bg-foreground/90 disabled:opacity-50 active:scale-[0.985] transition-all cursor-pointer"
         >
-          <Send className="h-4 w-4" />
+          <Send className="size-3.5" />
           {submitting ? "Submitting Request..." : "Submit Sourcing Request"}
         </button>
       </form>

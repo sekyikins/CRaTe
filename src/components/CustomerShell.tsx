@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Package, ShoppingBag, Store, LogOut, ShieldCheck } from "lucide-react";
+import { ShoppingBag, Store, LogOut, ShieldCheck } from "lucide-react";
 import { getDefaultWorkspacePath, isStaffRole } from "@/lib/permissions";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 interface CustomerShellUser {
   id: string;
@@ -29,55 +31,56 @@ export function CustomerShell({
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-stone-50 text-zinc-900">
-      <header className="sticky top-0 z-40 border-b border-stone-200 bg-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
+    <div className="min-h-screen flex flex-col bg-background text-foreground">
+      <header className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
             <Link
               href="/account"
-              className="flex items-center gap-2 text-lg font-bold tracking-tight text-zinc-900"
+              className="font-display text-xl font-bold tracking-tight text-foreground shrink-0"
             >
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-white">
-                <Package className="h-4 w-4" />
-              </span>
-              <span>CRaTe</span>
+              CRaTe
             </Link>
-            <span className="hidden sm:inline-block h-4 w-px bg-stone-300" />
-            <span className="hidden sm:inline-block text-xs font-semibold uppercase tracking-wider text-zinc-500">
-              Customer Workspace
+            <span className="hidden sm:inline-block h-4 w-px bg-border" />
+            <span className="hidden sm:inline-block text-[11px] font-semibold uppercase tracking-widest text-muted-foreground truncate">
+              Account
             </span>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2">
             <Link
               href="/shop"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-stone-100 transition"
+              className={cn(buttonVariants({ variant: "subtle", size: "sm" }))}
             >
-              <Store className="h-3.5 w-3.5" />
+              <Store className="size-3.5" />
               <span className="hidden sm:inline">Storefront</span>
             </Link>
             <Link
               href="/cart"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-stone-100 transition"
+              className={cn(buttonVariants({ variant: "subtle", size: "sm" }))}
             >
-              <ShoppingBag className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Cart</span>
+              <ShoppingBag className="size-3.5" />
+              <span className="hidden sm:inline">Bag</span>
             </Link>
             {staff && (
               <Link
                 href={getDefaultWorkspacePath(user.role)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100 transition"
+                className={cn(
+                  buttonVariants({ variant: "subtle", size: "sm" }),
+                  "border-preorder/40 text-preorder"
+                )}
               >
-                <ShieldCheck className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Admin Workspace</span>
+                <ShieldCheck className="size-3.5" />
+                <span className="hidden sm:inline">Portal</span>
               </Link>
             )}
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-zinc-600 hover:bg-stone-100 hover:text-zinc-900 transition"
+              className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
+              aria-label="Sign out"
             >
-              <LogOut className="h-3.5 w-3.5" />
+              <LogOut className="size-3.5" />
               <span className="hidden sm:inline">Sign Out</span>
             </button>
           </div>

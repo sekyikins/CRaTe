@@ -155,7 +155,7 @@ export default function AccountPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-6xl px-4 py-16 text-center text-sm text-zinc-500">
+      <div className="mx-auto max-w-6xl px-4 py-16 text-center text-sm text-muted-foreground">
         Loading your account...
       </div>
     );
@@ -177,16 +177,16 @@ export default function AccountPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between border-b border-stone-200 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between border-b border-border pb-5">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">
             My Account
           </h1>
-          <p className="text-sm text-zinc-500 mt-1">
+          <p className="text-sm text-muted-foreground mt-1">
             Signed in as {user?.fullName} ({user?.email})
           </p>
         </div>
-        {msg && <span className="text-xs font-medium text-emerald-700">{msg}</span>}
+        {msg && <span className="text-xs font-medium text-stock">{msg}</span>}
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
@@ -196,10 +196,10 @@ export default function AccountPage() {
               key={t.key}
               type="button"
               onClick={() => setTab(t.key)}
-              className={`w-full flex items-center gap-2.5 rounded-xl px-4 py-2.5 text-sm font-medium transition ${
+              className={`w-full flex items-center gap-2.5 rounded-none px-4 py-2.5 text-sm font-medium transition ${
                 tab === t.key
-                  ? "bg-zinc-900 text-white"
-                  : "text-zinc-700 hover:bg-stone-200/70"
+                  ? "bg-foreground text-white"
+                  : "text-foreground hover:bg-secondary"
               }`}
             >
               {t.icon}
@@ -218,11 +218,11 @@ export default function AccountPage() {
 
           {tab === "orders" && (
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-zinc-900">Order History &amp; Tracking</h2>
+              <h2 className="text-xl font-bold text-foreground">Order History &amp; Tracking</h2>
               {orders.length === 0 ? (
-                <div className="rounded-2xl border border-stone-200 bg-white p-8 text-center text-sm text-zinc-500">
+                <div className="rounded-none border border-border bg-white p-8 text-center text-sm text-muted-foreground">
                   You have not placed any orders yet.{" "}
-                  <Link href="/shop" className="underline text-zinc-900 font-medium">
+                  <Link href="/shop" className="underline text-foreground font-medium">
                     Start shopping
                   </Link>
                 </div>
@@ -230,28 +230,28 @@ export default function AccountPage() {
                 orders.map((order) => (
                   <div
                     key={order.id}
-                    className="rounded-2xl border border-stone-200 bg-white p-5 space-y-4"
+                    className="rounded-none border border-border bg-white p-5 space-y-4"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
                       <div>
                         <Link
                           href={`/account/orders/${order.orderNumber}`}
-                          className="font-bold text-zinc-900 hover:underline"
+                          className="font-bold text-foreground hover:underline"
                         >
                           {order.orderNumber}
                         </Link>
-                        <p className="text-xs text-zinc-500">
+                        <p className="text-xs text-muted-foreground">
                           {new Date(order.createdAt).toLocaleString()} · {order.fulfilmentMethodName}
                         </p>
                       </div>
                       <div className="flex flex-wrap gap-2 text-xs font-semibold">
-                        <span className="rounded-full bg-stone-100 px-2.5 py-1 text-zinc-800">
+                        <span className="rounded-none bg-secondary px-2.5 py-1 text-foreground">
                           Order: {order.orderStatus}
                         </span>
-                        <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-800">
+                        <span className="rounded-none bg-emerald-50 px-2.5 py-1 text-stock">
                           Payment: {order.paymentStatus}
                         </span>
-                        <span className="rounded-full bg-amber-50 px-2.5 py-1 text-amber-900">
+                        <span className="rounded-none bg-amber-50 px-2.5 py-1 text-preorder">
                           Fulfilment: {order.fulfilmentStatus}
                         </span>
                       </div>
@@ -273,8 +273,8 @@ export default function AccountPage() {
                     </ul>
 
                     {order.shipments?.length > 0 && (
-                      <div className="rounded-xl bg-stone-50 p-3.5 text-xs space-y-1 border border-stone-200">
-                        <p className="font-semibold text-zinc-900">
+                      <div className="rounded-none bg-background p-3.5 text-xs space-y-1 border border-border">
+                        <p className="font-semibold text-foreground">
                           Fulfilment &amp; Tracking
                         </p>
                         {order.shipments.map((s: any) => (
@@ -285,7 +285,7 @@ export default function AccountPage() {
                               {s.carrierName && ` (${s.carrierName})`}
                             </p>
                             {s.trackingEvents?.slice(0, 3).map((ev: any) => (
-                              <p key={ev.id} className="text-zinc-500">
+                              <p key={ev.id} className="text-muted-foreground">
                                 {new Date(ev.occurredAt).toLocaleString()} — {ev.description}
                               </p>
                             ))}
@@ -295,14 +295,14 @@ export default function AccountPage() {
                     )}
 
                     <div className="flex items-center justify-between pt-2">
-                      <span className="font-bold text-zinc-900">
+                      <span className="font-bold text-foreground">
                         Total: {formatMoney(order.totalCents, order.currency)}
                       </span>
                       {order.paymentStatus === "PAID" && (
                         <button
                           type="button"
                           onClick={() => setReturnOrder(order)}
-                          className="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-semibold text-zinc-800 hover:bg-stone-100"
+                          className="rounded-none border border-border px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-secondary"
                         >
                           Request Return
                         </button>
@@ -316,19 +316,19 @@ export default function AccountPage() {
                 <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
                   <form
                     onSubmit={submitReturn}
-                    className="w-full max-w-md rounded-2xl bg-white p-6 space-y-4 shadow-xl"
+                    className="w-full max-w-md rounded-none bg-white p-6 space-y-4 shadow-xl"
                   >
-                    <h3 className="text-lg font-bold text-zinc-900">
+                    <h3 className="text-lg font-bold text-foreground">
                       Request Return — {returnOrder.orderNumber}
                     </h3>
                     <div>
-                      <label className="block text-xs font-semibold text-zinc-700">
+                      <label className="block text-xs font-semibold text-foreground">
                         Return Reason
                       </label>
                       <select
                         value={returnReason}
                         onChange={(e) => setReturnReason(e.target.value)}
-                        className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                        className="mt-1 w-full rounded-none border border-border px-3 py-2 text-sm"
                       >
                         <option>Item not as expected</option>
                         <option>Damaged on arrival</option>
@@ -337,27 +337,27 @@ export default function AccountPage() {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-zinc-700">
+                      <label className="block text-xs font-semibold text-foreground">
                         Details / Notes
                       </label>
                       <textarea
                         rows={3}
                         value={returnNotes}
                         onChange={(e) => setReturnNotes(e.target.value)}
-                        className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                        className="mt-1 w-full rounded-none border border-border px-3 py-2 text-sm"
                       />
                     </div>
                     <div className="flex justify-end gap-2">
                       <button
                         type="button"
                         onClick={() => setReturnOrder(null)}
-                        className="rounded-lg border border-stone-300 px-4 py-2 text-xs font-semibold"
+                        className="rounded-none border border-border px-4 py-2 text-xs font-semibold"
                       >
                         Cancel
                       </button>
                       <button
                         type="submit"
-                        className="rounded-lg bg-zinc-900 px-4 py-2 text-xs font-semibold text-white"
+                        className="rounded-none bg-foreground px-4 py-2 text-xs font-semibold text-white"
                       >
                         Submit Return Request
                       </button>
@@ -370,25 +370,25 @@ export default function AccountPage() {
 
           {tab === "returns" && (
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-zinc-900">Returns &amp; Refunds</h2>
+              <h2 className="text-xl font-bold text-foreground">Returns &amp; Refunds</h2>
               {returns.length === 0 ? (
-                <p className="text-sm text-zinc-500">No return requests submitted.</p>
+                <p className="text-sm text-muted-foreground">No return requests submitted.</p>
               ) : (
                 returns.map((r) => (
-                  <div key={r.id} className="rounded-2xl border border-stone-200 bg-white p-5">
+                  <div key={r.id} className="rounded-none border border-border bg-white p-5">
                     <div className="flex justify-between items-start">
                       <div>
-                        <p className="font-bold text-zinc-900">{r.returnNumber}</p>
-                        <p className="text-xs text-zinc-500">
+                        <p className="font-bold text-foreground">{r.returnNumber}</p>
+                        <p className="text-xs text-muted-foreground">
                           Order {r.order?.orderNumber} · {r.reason}
                         </p>
                       </div>
-                      <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900">
+                      <span className="rounded-none bg-amber-100 px-2.5 py-1 text-xs font-semibold text-preorder">
                         {r.status}
                       </span>
                     </div>
                     {r.refunds?.length > 0 && (
-                      <p className="mt-3 text-xs text-emerald-700 font-medium">
+                      <p className="mt-3 text-xs text-stock font-medium">
                         Refund processed: {formatMoney(r.refunds[0].amountCents, r.refunds[0].currency)} ({r.refunds[0].status})
                       </p>
                     )}
@@ -400,10 +400,10 @@ export default function AccountPage() {
 
           {tab === "payments" && (
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-zinc-900">Payment History</h2>
-              <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white">
+              <h2 className="text-xl font-bold text-foreground">Payment History</h2>
+              <div className="overflow-x-auto rounded-none border border-border bg-white">
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase text-zinc-500">
+                  <thead className="border-b border-border bg-background text-xs uppercase text-muted-foreground">
                     <tr>
                       <th className="px-4 py-3">Order</th>
                       <th className="px-4 py-3">Provider</th>
@@ -412,14 +412,14 @@ export default function AccountPage() {
                       <th className="px-4 py-3">Date</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-stone-100">
+                  <tbody className="divide-y divide-border">
                     {allPayments.map((p) => (
                       <tr key={p.id}>
                         <td className="px-4 py-3 font-medium">{p.orderNumber}</td>
                         <td className="px-4 py-3 uppercase text-xs">{p.provider}</td>
                         <td className="px-4 py-3">{formatMoney(p.amountCents, p.currency)}</td>
                         <td className="px-4 py-3 text-xs font-semibold">{p.status}</td>
-                        <td className="px-4 py-3 text-xs text-zinc-500">
+                        <td className="px-4 py-3 text-xs text-muted-foreground">
                           {new Date(p.createdAt).toLocaleDateString()}
                         </td>
                       </tr>
@@ -432,25 +432,25 @@ export default function AccountPage() {
 
           {tab === "addresses" && (
             <div className="space-y-6">
-              <h2 className="text-xl font-bold text-zinc-900">Saved Addresses</h2>
+              <h2 className="text-xl font-bold text-foreground">Saved Addresses</h2>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {addresses.map((a) => (
                   <div
                     key={a.id}
-                    className="rounded-2xl border border-stone-200 bg-white p-4 flex justify-between items-start"
+                    className="rounded-none border border-border bg-white p-4 flex justify-between items-start"
                   >
                     <div className="text-sm">
-                      <p className="font-semibold text-zinc-900">{a.label}</p>
-                      <p className="text-zinc-600">{a.recipientName}</p>
-                      <p className="text-zinc-600">{a.line1}</p>
-                      <p className="text-zinc-600">
+                      <p className="font-semibold text-foreground">{a.label}</p>
+                      <p className="text-muted-foreground">{a.recipientName}</p>
+                      <p className="text-muted-foreground">{a.line1}</p>
+                      <p className="text-muted-foreground">
                         {a.city}, {a.stateProvince} {a.postalCode} ({a.countryCode})
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => deleteAddress(a.id)}
-                      className="text-zinc-400 hover:text-rose-600"
+                      className="text-muted-foreground hover:text-destructive"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -460,9 +460,9 @@ export default function AccountPage() {
 
               <form
                 onSubmit={addAddress}
-                className="rounded-2xl border border-stone-200 bg-white p-5 space-y-4"
+                className="rounded-none border border-border bg-white p-5 space-y-4"
               >
-                <h3 className="text-sm font-bold text-zinc-900 inline-flex items-center gap-1.5">
+                <h3 className="text-sm font-bold text-foreground inline-flex items-center gap-1.5">
                   <Plus className="h-4 w-4" /> Add New Address
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -471,33 +471,33 @@ export default function AccountPage() {
                     placeholder="Label (Home, Office)"
                     value={newAddr.label}
                     onChange={(e) => setNewAddr({ ...newAddr, label: e.target.value })}
-                    className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                    className="rounded-none border border-border px-3 py-2 text-sm"
                   />
                   <input
                     required
                     placeholder="Street Address"
                     value={newAddr.line1}
                     onChange={(e) => setNewAddr({ ...newAddr, line1: e.target.value })}
-                    className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                    className="rounded-none border border-border px-3 py-2 text-sm"
                   />
                   <input
                     required
                     placeholder="City"
                     value={newAddr.city}
                     onChange={(e) => setNewAddr({ ...newAddr, city: e.target.value })}
-                    className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                    className="rounded-none border border-border px-3 py-2 text-sm"
                   />
                   <input
                     required
                     placeholder="Postal Code"
                     value={newAddr.postalCode}
                     onChange={(e) => setNewAddr({ ...newAddr, postalCode: e.target.value })}
-                    className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                    className="rounded-none border border-border px-3 py-2 text-sm"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="rounded-xl bg-zinc-900 px-4 py-2 text-xs font-semibold text-white"
+                  className="rounded-none bg-foreground px-4 py-2 text-xs font-semibold text-white"
                 >
                   Save Address
                 </button>
@@ -507,18 +507,18 @@ export default function AccountPage() {
 
           {tab === "notifications" && (
             <div className="space-y-3">
-              <h2 className="text-xl font-bold text-zinc-900">Notifications</h2>
+              <h2 className="text-xl font-bold text-foreground">Notifications</h2>
               {notifications.length === 0 ? (
-                <p className="text-sm text-zinc-500">No notifications yet.</p>
+                <p className="text-sm text-muted-foreground">No notifications yet.</p>
               ) : (
                 notifications.map((n) => (
                   <div
                     key={n.id}
-                    className="rounded-2xl border border-stone-200 bg-white p-4"
+                    className="rounded-none border border-border bg-white p-4"
                   >
-                    <p className="font-semibold text-sm text-zinc-900">{n.title}</p>
-                    <p className="text-xs text-zinc-600 mt-1">{n.message}</p>
-                    <p className="text-[11px] text-zinc-400 mt-1">
+                    <p className="font-semibold text-sm text-foreground">{n.title}</p>
+                    <p className="text-xs text-muted-foreground mt-1">{n.message}</p>
+                    <p className="text-[11px] text-muted-foreground mt-1">
                       {new Date(n.createdAt).toLocaleString()}
                     </p>
                   </div>
@@ -530,33 +530,33 @@ export default function AccountPage() {
           {tab === "profile" && (
             <form
               onSubmit={saveProfile}
-              className="rounded-2xl border border-stone-200 bg-white p-6 max-w-lg space-y-4"
+              className="rounded-none border border-border bg-white p-6 max-w-lg space-y-4"
             >
-              <h2 className="text-xl font-bold text-zinc-900">Profile &amp; Settings</h2>
+              <h2 className="text-xl font-bold text-foreground">Profile &amp; Settings</h2>
               <div>
-                <label className="block text-xs font-semibold text-zinc-700">
+                <label className="block text-xs font-semibold text-foreground">
                   Full Name
                 </label>
                 <input
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-none border border-border px-3 py-2 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-zinc-700">
+                <label className="block text-xs font-semibold text-foreground">
                   Phone
                 </label>
                 <input
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-none border border-border px-3 py-2 text-sm"
                 />
               </div>
               <button
                 type="submit"
-                className="rounded-xl bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white"
+                className="rounded-none bg-foreground px-5 py-2.5 text-sm font-semibold text-white"
               >
                 Save Changes
               </button>

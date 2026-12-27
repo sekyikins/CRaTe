@@ -94,20 +94,20 @@ function PaymentResultInner() {
 
   return (
     <div className="mx-auto max-w-xl px-4 py-16">
-      <div className="rounded-2xl border border-stone-200 bg-white p-8 shadow-sm">
+      <div className="rounded-none border border-border bg-white p-8 shadow-none">
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-xl bg-zinc-900 text-white flex items-center justify-center">
+          <div className="h-10 w-10 rounded-none bg-foreground text-white flex items-center justify-center">
             <CreditCard className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-zinc-900">Payment</h1>
-            <p className="text-xs text-zinc-500">
+            <h1 className="text-xl font-bold text-foreground">Payment</h1>
+            <p className="text-xs text-muted-foreground">
               Order {orderNumber || "Pending"} {reference ? `• Ref ${reference}` : ""}
             </p>
           </div>
         </div>
 
-        <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900 flex gap-2.5">
+        <div className="mt-6 rounded-none border border-preorder/30 bg-amber-50 p-4 text-xs text-preorder flex gap-2.5">
           <Clock className="h-4 w-4 flex-shrink-0 mt-0.5" />
           <div>
             <p className="font-semibold">Stock Reserved for Your Order</p>
@@ -118,14 +118,14 @@ function PaymentResultInner() {
         </div>
 
         {statusMessage && (
-          <div className="mt-5 rounded-xl border border-stone-200 bg-stone-50 p-4 text-sm text-zinc-800">
+          <div className="mt-5 rounded-none border border-border bg-background p-4 text-sm text-foreground">
             {statusMessage}
           </div>
         )}
 
         {!reference && (
           <>
-            <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-900 flex gap-2.5">
+            <div className="mt-5 rounded-none border border-stock/30 bg-emerald-50 p-4 text-xs text-stock flex gap-2.5">
               <ShieldCheck className="h-4 w-4 flex-shrink-0 mt-0.5" />
               <p>
                 If you were redirected from Paystack, we will verify your payment automatically. For manual payments (MoMo/bank/cash), contact CRaTe with your order number.
@@ -136,7 +136,7 @@ function PaymentResultInner() {
                 type="button"
                 disabled={processing || !orderNumber}
                 onClick={() => simulate("succeeded")}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 rounded-none bg-stock px-4 py-3 text-sm font-semibold text-white hover:bg-stock/90 disabled:opacity-50"
               >
                 <CheckCircle2 className="h-4 w-4" />
                 Simulate Success (Dev)
@@ -145,7 +145,7 @@ function PaymentResultInner() {
                 type="button"
                 disabled={processing || !orderNumber}
                 onClick={() => simulate("failed")}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-rose-300 bg-white px-4 py-3 text-sm font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 rounded-none border border-destructive/40 bg-white px-4 py-3 text-sm font-semibold text-destructive hover:bg-red-50 disabled:opacity-50"
               >
                 <XCircle className="h-4 w-4" />
                 Simulate Failure (Dev)
@@ -161,7 +161,7 @@ function PaymentResultInner() {
 export default function PaymentResultPage() {
   return (
     <Suspense
-      fallback={<div className="mx-auto max-w-xl px-4 py-16 text-center text-sm text-zinc-500">Loading payment...</div>}
+      fallback={<div className="mx-auto max-w-xl px-4 py-16 text-center text-sm text-muted-foreground">Loading payment...</div>}
     >
       <PaymentResultInner />
     </Suspense>

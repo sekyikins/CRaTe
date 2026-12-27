@@ -1,7 +1,7 @@
 export default function PrivacyPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 space-y-4 text-sm text-zinc-700 leading-relaxed">
-      <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
+    <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 space-y-4 text-sm text-foreground leading-relaxed">
+      <h1 className="text-3xl font-bold tracking-tight text-foreground">
         Privacy Policy
       </h1>
       <p>

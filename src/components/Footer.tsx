@@ -1,64 +1,60 @@
 import Link from "next/link";
-import { Package } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="border-t border-stone-200 bg-white mt-16">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
-          <div>
-            <div className="flex items-center gap-2 text-lg font-bold text-zinc-900">
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-zinc-900 text-white">
-                <Package className="h-4 w-4" />
-              </span>
+    <footer className="mt-20 border-t border-hairline bg-white">
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
+          <div className="md:col-span-5">
+            <p className="font-display text-2xl font-bold tracking-tight text-ink">
               CRaTe
-            </div>
-            <p className="mt-3 text-sm text-zinc-500">
-              Engineered physical goods backed by real-time inventory reservations,
-              transparent order tracking, and configurable fulfilment.
+            </p>
+            <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#6B6B66]">
+              Curated ready-stock essentials and consolidated global imports
+              brought to Ghana with transparent pricing, real-time inventory, and
+              clear order tracking.
             </p>
           </div>
 
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-900">
-              Storefront
+          <div className="md:col-span-2">
+            <h3 className="text-[11px] font-semibold uppercase tracking-widest text-ink">
+              Shop
             </h3>
-            <ul className="mt-3 space-y-2 text-sm text-zinc-600">
-              <li><Link href="/shop" className="hover:text-zinc-900">All Products</Link></li>
-              <li><Link href="/categories" className="hover:text-zinc-900">Categories</Link></li>
-              <li><Link href="/search" className="hover:text-zinc-900">Search Catalogue</Link></li>
-              <li><Link href="/cart" className="hover:text-zinc-900">Shopping Cart</Link></li>
+            <ul className="mt-4 space-y-2.5 text-sm text-[#6B6B66]">
+              <li><Link href="/shop" className="hover:text-ink">Shop All</Link></li>
+              <li><Link href="/shop?availability=in-stock" className="hover:text-ink">In Stock</Link></li>
+              <li><Link href="/import" className="hover:text-ink">Pre-Order Drop</Link></li>
+              <li><Link href="/request-import" className="hover:text-ink">Custom Sourcing</Link></li>
             </ul>
           </div>
 
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-900">
-              Support
+          <div className="md:col-span-3">
+            <h3 className="text-[11px] font-semibold uppercase tracking-widest text-ink">
+              Client Services
             </h3>
-            <ul className="mt-3 space-y-2 text-sm text-zinc-600">
-              <li><Link href="/about" className="hover:text-zinc-900">About CRaTe</Link></li>
-              <li><Link href="/faq" className="hover:text-zinc-900">Frequently Asked Questions</Link></li>
-              <li><Link href="/contact" className="hover:text-zinc-900">Contact Us</Link></li>
-              <li><Link href="/account/orders" className="hover:text-zinc-900">Track Your Order</Link></li>
+            <ul className="mt-4 space-y-2.5 text-sm text-[#6B6B66]">
+              <li><Link href="/track" className="hover:text-ink">Track Your Order</Link></li>
+              <li><Link href="/account" className="hover:text-ink">My Account</Link></li>
+              <li><Link href="/faq" className="hover:text-ink">FAQ &amp; Returns</Link></li>
+              <li><Link href="/contact" className="hover:text-ink">Contact</Link></li>
             </ul>
           </div>
 
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-900">
-              Legal &amp; Account
+          <div className="md:col-span-2">
+            <h3 className="text-[11px] font-semibold uppercase tracking-widest text-ink">
+              Legal
             </h3>
-            <ul className="mt-3 space-y-2 text-sm text-zinc-600">
-              <li><Link href="/terms" className="hover:text-zinc-900">Terms &amp; Conditions</Link></li>
-              <li><Link href="/privacy" className="hover:text-zinc-900">Privacy Policy</Link></li>
-              <li><Link href="/account" className="hover:text-zinc-900">Customer Account</Link></li>
-              <li><Link href="/login" className="hover:text-zinc-900">Sign In</Link></li>
+            <ul className="mt-4 space-y-2.5 text-sm text-[#6B6B66]">
+              <li><Link href="/about" className="hover:text-ink">About CRaTe</Link></li>
+              <li><Link href="/terms" className="hover:text-ink">Terms</Link></li>
+              <li><Link href="/privacy" className="hover:text-ink">Privacy</Link></li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-10 border-t border-stone-200 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-zinc-500 gap-2">
+        <div className="mt-14 flex flex-col items-start justify-between gap-2 border-t border-hairline pt-6 text-xs text-[#6B6B66] sm:flex-row sm:items-center">
           <p>&copy; {new Date().getFullYear()} CRaTe Commerce. All rights reserved.</p>
-          <p>Physical-Products E-Commerce Architecture · Configurable Fulfilment Ready</p>
+          <p className="uppercase tracking-widest text-[11px]">Accra, Ghana · GHS</p>
         </div>
       </div>
     </footer>

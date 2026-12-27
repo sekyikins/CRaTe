@@ -3,6 +3,9 @@ import { ArrowRight } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { listPublicImportListings } from "@/lib/services/import-requests";
 import { ImportListingCard } from "@/components/ImportListingCard";
+import { EmptyState } from "@/components/storefront/Skeletons";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -25,42 +28,41 @@ export default async function ImportListingsPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-stone-200 pb-6">
+      <div className="flex flex-col justify-between gap-5 border-b border-border pb-8 md:flex-row md:items-end">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-amber-700">
-            Mini-Importation Channel
-          </span>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight text-zinc-900">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-preorder">
+            Consolidated Import Drop
+          </p>
+          <h1 className="mt-1 font-display text-3xl sm:text-4xl font-bold uppercase tracking-tight text-foreground">
             Available for Import
           </h1>
-          <p className="mt-1 max-w-2xl text-sm text-zinc-600">
-            These products are open for consolidated importation requests to Ghana.
-            Requesting an item does not charge you immediately—we prepare a formal
-            GHS quotation with deposit details first.
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+            Submit a request for open listings below. You are never charged
+            immediately—we send a formal GH₵ quotation with deposit details first.
           </p>
         </div>
         <Link
           href="/request-import"
-          className="inline-flex items-center gap-2 rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-zinc-800 whitespace-nowrap"
+          className={cn(buttonVariants({ variant: "default" }), "shrink-0")}
         >
-          Request Custom Product <ArrowRight className="h-4 w-4" />
+          Custom Sourcing <ArrowRight className="size-3.5" />
         </Link>
       </div>
 
       {serialized.length === 0 ? (
-        <div className="mt-12 rounded-2xl border border-stone-200 bg-white p-12 text-center space-y-3">
-          <p className="text-sm text-zinc-600">
-            No advertised import listings are currently open. Looking for something specific?
-          </p>
-          <Link
-            href="/request-import"
-            className="inline-flex items-center gap-2 rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white"
-          >
-            Submit a Custom Sourcing Request
-          </Link>
+        <div className="mt-10">
+          <EmptyState
+            title="No open import listings right now"
+            description="Submit a custom sourcing request with a link or description and our team will prepare a formal GH₵ quotation."
+            action={
+              <Link href="/request-import" className={cn(buttonVariants())}>
+                Request a Product
+              </Link>
+            }
+          />
         </div>
       ) : (
-        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {serialized.map((l) => (
             <ImportListingCard
               key={l.id}

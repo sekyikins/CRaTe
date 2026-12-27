@@ -38,30 +38,30 @@ export default async function CustomerOrderDetailPage({
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       <Link
         href="/account"
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-600 hover:text-zinc-900"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft className="h-3.5 w-3.5" /> Back to My Orders
       </Link>
 
-      <div className="mt-4 rounded-2xl border border-stone-200 bg-white p-6 space-y-6">
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-stone-200 pb-4">
+      <div className="mt-4 rounded-none border border-border bg-white p-6 space-y-6">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4">
           <div>
-            <h1 className="text-2xl font-bold text-zinc-900 flex items-center gap-2">
+            <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
               <Package className="h-5 w-5" />
               Order {order.orderNumber}
             </h1>
-            <p className="text-xs text-zinc-500 mt-1">
+            <p className="text-xs text-muted-foreground mt-1">
               Placed on {new Date(order.createdAt).toLocaleString()} · {order.fulfilmentMethodName}
             </p>
           </div>
           <div className="flex flex-wrap gap-2 text-xs font-semibold">
-            <span className="rounded-full bg-stone-100 px-3 py-1 text-zinc-800">
+            <span className="rounded-none bg-secondary px-3 py-1 text-foreground">
               Order: {order.orderStatus}
             </span>
-            <span className="rounded-full bg-emerald-50 px-3 py-1 text-emerald-800">
+            <span className="rounded-none bg-emerald-50 px-3 py-1 text-stock">
               Payment: {order.paymentStatus}
             </span>
-            <span className="rounded-full bg-amber-50 px-3 py-1 text-amber-900">
+            <span className="rounded-none bg-amber-50 px-3 py-1 text-preorder">
               Fulfilment: {order.fulfilmentStatus}
             </span>
           </div>
@@ -69,19 +69,19 @@ export default async function CustomerOrderDetailPage({
 
         {/* Items */}
         <div>
-          <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
             Items
           </h2>
-          <ul className="mt-3 divide-y divide-stone-200 border-t border-b border-stone-200 text-sm">
+          <ul className="mt-3 divide-y divide-border border-t border-b border-border text-sm">
             {order.items.map((item) => (
               <li key={item.id} className="py-3 flex justify-between gap-4">
                 <div>
-                  <p className="font-semibold text-zinc-900">{item.productName}</p>
-                  <p className="text-xs text-zinc-500">
+                  <p className="font-semibold text-foreground">{item.productName}</p>
+                  <p className="text-xs text-muted-foreground">
                     SKU: {item.sku} {item.variantLabel ? `· ${item.variantLabel}` : ""} · Qty {item.quantity}
                   </p>
                 </div>
-                <span className="font-semibold text-zinc-900">
+                <span className="font-semibold text-foreground">
                   {formatMoney(item.lineTotalCents, order.currency)}
                 </span>
               </li>
@@ -91,17 +91,17 @@ export default async function CustomerOrderDetailPage({
 
         {/* Totals */}
         <dl className="space-y-1.5 text-sm">
-          <div className="flex justify-between text-zinc-600">
+          <div className="flex justify-between text-muted-foreground">
             <dt>Subtotal</dt>
             <dd>{formatMoney(order.subtotalCents, order.currency)}</dd>
           </div>
           {order.discountCents > 0 && (
-            <div className="flex justify-between text-emerald-700">
+            <div className="flex justify-between text-stock">
               <dt>Discount</dt>
               <dd>-{formatMoney(order.discountCents, order.currency)}</dd>
             </div>
           )}
-          <div className="flex justify-between text-zinc-600">
+          <div className="flex justify-between text-muted-foreground">
             <dt>Fulfilment</dt>
             <dd>
               {order.deliveryFeeCents === 0
@@ -110,12 +110,12 @@ export default async function CustomerOrderDetailPage({
             </dd>
           </div>
           {order.taxCents > 0 && (
-            <div className="flex justify-between text-zinc-600">
+            <div className="flex justify-between text-muted-foreground">
               <dt>Tax</dt>
               <dd>{formatMoney(order.taxCents, order.currency)}</dd>
             </div>
           )}
-          <div className="flex justify-between border-t border-stone-200 pt-2 text-base font-bold text-zinc-900">
+          <div className="flex justify-between border-t border-border pt-2 text-base font-bold text-foreground">
             <dt>Total</dt>
             <dd>{formatMoney(order.totalCents, order.currency)}</dd>
           </div>
@@ -123,23 +123,23 @@ export default async function CustomerOrderDetailPage({
 
         {/* Fulfilment & Tracking Timeline */}
         {order.shipments.length > 0 && (
-          <div className="rounded-xl border border-stone-200 bg-stone-50 p-4 space-y-3">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-700 flex items-center gap-1.5">
+          <div className="rounded-none border border-border bg-background p-4 space-y-3">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-1.5">
               <Truck className="h-4 w-4" /> Tracking &amp; Fulfilment Updates
             </h2>
             {order.shipments.map((s) => (
               <div key={s.id} className="space-y-2 text-xs">
-                <p className="font-semibold text-zinc-900">
+                <p className="font-semibold text-foreground">
                   Status: {s.status}
                   {s.carrierName ? ` · Carrier: ${s.carrierName}` : ""}
                   {s.trackingNumber ? ` · Tracking #: ${s.trackingNumber}` : ""}
                 </p>
-                <ol className="space-y-1.5 border-l-2 border-stone-300 pl-3">
+                <ol className="space-y-1.5 border-l-2 border-border pl-3">
                   {s.trackingEvents.map((ev) => (
                     <li key={ev.id}>
-                      <span className="font-semibold text-zinc-900">{ev.status}</span> —{" "}
-                      <span className="text-zinc-700">{ev.description}</span>
-                      <div className="text-[11px] text-zinc-400">
+                      <span className="font-semibold text-foreground">{ev.status}</span> —{" "}
+                      <span className="text-foreground">{ev.description}</span>
+                      <div className="text-[11px] text-muted-foreground">
                         {new Date(ev.occurredAt).toLocaleString()}
                       </div>
                     </li>

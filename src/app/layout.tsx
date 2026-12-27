@@ -1,10 +1,24 @@
 import type { Metadata } from "next";
+import { Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
+import { MotionProvider } from "@/components/MotionProvider";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-space-grotesk",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
-  title: "CRaTe — Precision Physical Goods & Modern Commerce",
+  title: "CRaTe — Curated Goods & Importation Storefront",
   description:
-    "CRaTe physical-products e-commerce storefront with real-time inventory, configurable fulfilment, and full order tracking.",
+    "CRaTe brings together ready-stock essentials and curated global imports with transparent tracking and seamless checkout.",
 };
 
 export default function RootLayout({
@@ -13,12 +27,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${inter.variable} ${spaceGrotesk.variable}`}
+    >
       <body
         suppressHydrationWarning
-        className="min-h-screen bg-stone-50 text-zinc-900 antialiased"
+        className="min-h-screen bg-background text-foreground font-sans antialiased selection:bg-foreground selection:text-primary-foreground"
       >
-        {children}
+        <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
   );

@@ -20,17 +20,17 @@ export default function FaqPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
-      <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
+      <h1 className="text-3xl font-bold tracking-tight text-foreground">
         Frequently Asked Questions
       </h1>
       <div className="mt-8 space-y-4">
         {faqs.map((item) => (
           <div
             key={item.q}
-            className="rounded-2xl border border-stone-200 bg-white p-6"
+            className="rounded-none border border-border bg-white p-6"
           >
-            <h2 className="text-base font-semibold text-zinc-900">{item.q}</h2>
-            <p className="mt-2 text-sm text-zinc-600 leading-relaxed">{item.a}</p>
+            <h2 className="text-base font-semibold text-foreground">{item.q}</h2>
+            <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{item.a}</p>
           </div>
         ))}
       </div>

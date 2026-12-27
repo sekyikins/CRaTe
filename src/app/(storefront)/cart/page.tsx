@@ -102,7 +102,7 @@ export default function CartPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-5xl px-4 py-16 text-center text-sm text-zinc-500">
+      <div className="mx-auto max-w-5xl px-4 py-16 text-center text-sm text-muted-foreground">
         Loading your cart...
       </div>
     );
@@ -111,16 +111,16 @@ export default function CartPage() {
   if (!cart || cart.items.length === 0) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-20 text-center">
-        <ShoppingBag className="mx-auto h-12 w-12 text-stone-300" />
-        <h1 className="mt-4 text-2xl font-bold text-zinc-900">
+        <ShoppingBag className="mx-auto h-12 w-12 text-border" />
+        <h1 className="mt-4 text-2xl font-bold text-foreground">
           Your shopping cart is empty
         </h1>
-        <p className="mt-2 text-sm text-zinc-500">
+        <p className="mt-2 text-sm text-muted-foreground">
           Browse our physical goods catalogue to add items to your cart.
         </p>
         <Link
           href="/shop"
-          className="mt-6 inline-flex items-center gap-2 rounded-full bg-zinc-900 px-6 py-3 text-sm font-semibold text-white hover:bg-zinc-800"
+          className="mt-6 inline-flex items-center gap-2 rounded-none bg-foreground px-6 py-3 text-sm font-semibold text-white hover:bg-foreground/90"
         >
           Continue Shopping <ArrowRight className="h-4 w-4" />
         </Link>
@@ -132,7 +132,7 @@ export default function CartPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
+      <h1 className="text-3xl font-bold tracking-tight text-foreground">
         Shopping Cart ({cart.itemCount})
       </h1>
 
@@ -141,9 +141,9 @@ export default function CartPage() {
           {cart.items.map((item) => (
             <div
               key={item.id}
-              className="flex flex-col sm:flex-row gap-4 rounded-2xl border border-stone-200 bg-white p-4"
+              className="flex flex-col sm:flex-row gap-4 rounded-none border border-border bg-white p-4"
             >
-              <div className="h-24 w-28 flex-shrink-0 overflow-hidden rounded-xl bg-stone-100">
+              <div className="h-24 w-28 flex-shrink-0 overflow-hidden rounded-none bg-secondary">
                 {item.imageUrl && (
                   <img
                     src={item.imageUrl}
@@ -156,38 +156,38 @@ export default function CartPage() {
               <div className="flex-1 flex flex-col justify-between">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <h3 className="font-semibold text-zinc-900">
+                    <h3 className="font-semibold text-foreground">
                       {item.productName}
                     </h3>
                     {item.variantLabel && (
-                      <p className="text-xs text-zinc-500 mt-0.5">
+                      <p className="text-xs text-muted-foreground mt-0.5">
                         Variant: {item.variantLabel}
                       </p>
                     )}
-                    <p className="text-xs text-zinc-400">SKU: {item.sku}</p>
+                    <p className="text-xs text-muted-foreground">SKU: {item.sku}</p>
                     {!item.isPurchasable && (
-                      <p className="mt-1 text-xs font-semibold text-rose-600">
+                      <p className="mt-1 text-xs font-semibold text-destructive">
                         {item.unavailableReason || "Unavailable"}
                       </p>
                     )}
                   </div>
                   <div className="text-right">
-                    <p className="font-bold text-zinc-900">
+                    <p className="font-bold text-foreground">
                       {formatMoney(item.lineTotalCents, cart.currency)}
                     </p>
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-xs text-muted-foreground">
                       {formatMoney(item.unitPriceCents, cart.currency)} each
                     </p>
                   </div>
                 </div>
 
                 <div className="mt-4 flex items-center justify-between">
-                  <div className="inline-flex items-center rounded-lg border border-stone-300">
+                  <div className="inline-flex items-center rounded-none border border-border">
                     <button
                       type="button"
                       disabled={updatingId === item.id}
                       onClick={() => updateQty(item.id, item.quantity - 1)}
-                      className="px-3 py-1 text-sm font-semibold hover:bg-stone-100"
+                      className="px-3 py-1 text-sm font-semibold hover:bg-secondary"
                     >
                       -
                     </button>
@@ -198,7 +198,7 @@ export default function CartPage() {
                       type="button"
                       disabled={updatingId === item.id}
                       onClick={() => updateQty(item.id, item.quantity + 1)}
-                      className="px-3 py-1 text-sm font-semibold hover:bg-stone-100"
+                      className="px-3 py-1 text-sm font-semibold hover:bg-secondary"
                     >
                       +
                     </button>
@@ -208,7 +208,7 @@ export default function CartPage() {
                     type="button"
                     disabled={updatingId === item.id}
                     onClick={() => removeItem(item.id)}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-rose-600"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-destructive"
                   >
                     <Trash2 className="h-3.5 w-3.5" /> Remove
                   </button>
@@ -220,76 +220,76 @@ export default function CartPage() {
 
         {/* Summary */}
         <div className="lg:col-span-4">
-          <div className="rounded-2xl border border-stone-200 bg-white p-6 space-y-5">
-            <h2 className="text-lg font-bold text-zinc-900">Order Summary</h2>
+          <div className="rounded-none border border-border bg-white p-6 space-y-5">
+            <h2 className="text-lg font-bold text-foreground">Order Summary</h2>
 
             <form onSubmit={applyPromo} className="flex gap-2">
               <div className="relative flex-1">
-                <Tag className="h-4 w-4 text-zinc-400 absolute left-3 top-2.5" />
+                <Tag className="h-4 w-4 text-muted-foreground absolute left-3 top-2.5" />
                 <input
                   type="text"
                   value={promoInput}
                   onChange={(e) => setPromoInput(e.target.value)}
                   placeholder="Promo code (e.g. WELCOME10)"
-                  className="w-full rounded-lg border border-stone-300 pl-9 pr-3 py-2 text-sm"
+                  className="w-full rounded-none border border-border pl-9 pr-3 py-2 text-sm"
                 />
               </div>
               <button
                 type="submit"
-                className="rounded-lg border border-zinc-900 px-3 py-2 text-xs font-semibold text-zinc-900 hover:bg-zinc-900 hover:text-white transition"
+                className="rounded-none border border-foreground px-3 py-2 text-xs font-semibold text-foreground hover:bg-foreground hover:text-white transition"
               >
                 Apply
               </button>
             </form>
             {cart.discountError && (
-              <p className="text-xs text-rose-600">{cart.discountError}</p>
+              <p className="text-xs text-destructive">{cart.discountError}</p>
             )}
 
-            <dl className="space-y-2.5 text-sm border-t border-stone-200 pt-4">
+            <dl className="space-y-2.5 text-sm border-t border-border pt-4">
               <div className="flex justify-between">
-                <dt className="text-zinc-600">Subtotal</dt>
-                <dd className="font-medium text-zinc-900">
+                <dt className="text-muted-foreground">Subtotal</dt>
+                <dd className="font-medium text-foreground">
                   {formatMoney(cart.subtotalCents, cart.currency)}
                 </dd>
               </div>
               {cart.discountCents > 0 && (
-                <div className="flex justify-between text-emerald-700">
+                <div className="flex justify-between text-stock">
                   <dt>Discount ({cart.discountCode})</dt>
                   <dd>-{formatMoney(cart.discountCents, cart.currency)}</dd>
                 </div>
               )}
               <div className="flex justify-between">
-                <dt className="text-zinc-600">Estimated Delivery</dt>
-                <dd className="text-zinc-500">Calculated at checkout</dd>
+                <dt className="text-muted-foreground">Estimated Delivery</dt>
+                <dd className="text-muted-foreground">Calculated at checkout</dd>
               </div>
               {cart.taxCents > 0 && (
                 <div className="flex justify-between">
-                  <dt className="text-zinc-600">Estimated Tax</dt>
-                  <dd className="font-medium text-zinc-900">
+                  <dt className="text-muted-foreground">Estimated Tax</dt>
+                  <dd className="font-medium text-foreground">
                     {formatMoney(cart.taxCents, cart.currency)}
                   </dd>
                 </div>
               )}
-              <div className="flex justify-between border-t border-stone-200 pt-3 text-base font-bold text-zinc-900">
+              <div className="flex justify-between border-t border-border pt-3 text-base font-bold text-foreground">
                 <dt>Estimated Total</dt>
                 <dd>{formatMoney(cart.totalCents, cart.currency)}</dd>
               </div>
             </dl>
 
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-muted-foreground">
               Final stock availability, pricing, and delivery charges are
               revalidated on the server during checkout.
             </p>
 
             {hasUnavailable ? (
-              <div className="rounded-xl bg-rose-50 p-3 text-xs text-rose-700 border border-rose-200">
+              <div className="rounded-none bg-red-50 p-3 text-xs text-destructive border border-destructive/30">
                 Please remove or adjust unavailable items before proceeding to
                 checkout.
               </div>
             ) : (
               <Link
                 href="/checkout"
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 py-3 text-sm font-semibold text-white hover:bg-zinc-800 transition"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-none bg-foreground px-5 py-3 text-sm font-semibold text-white hover:bg-foreground/90 transition"
               >
                 Proceed to Checkout <ArrowRight className="h-4 w-4" />
               </Link>

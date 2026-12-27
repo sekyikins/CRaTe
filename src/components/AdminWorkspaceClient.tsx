@@ -492,16 +492,16 @@ export function AdminWorkspaceClient({
 
   const sidebarContent = (
     <div className="flex h-full flex-col">
-      <div className="h-16 flex items-center justify-between px-5 border-b border-stone-200">
+      <div className="h-16 flex items-center justify-between px-5 border-b border-border">
         <div className="flex items-center gap-2.5">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-white">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-none bg-foreground text-white">
             <Package className="h-4 w-4" />
           </span>
           <div>
-            <p className="text-sm font-bold tracking-tight text-zinc-900 leading-none">
+            <p className="text-sm font-bold tracking-tight text-foreground leading-none">
               CRaTe Admin
             </p>
-            <p className="text-[11px] text-amber-700 font-semibold mt-0.5">
+            <p className="text-[11px] text-preorder font-semibold mt-0.5">
               {getRoleLabel(user.role)}
             </p>
           </div>
@@ -509,7 +509,7 @@ export function AdminWorkspaceClient({
         <button
           type="button"
           onClick={() => setMobileMenuOpen(false)}
-          className="lg:hidden rounded-lg p-1.5 text-zinc-500 hover:bg-stone-100"
+          className="lg:hidden rounded-none p-1.5 text-muted-foreground hover:bg-secondary"
           aria-label="Close navigation"
         >
           <X className="h-4 w-4" />
@@ -519,7 +519,7 @@ export function AdminWorkspaceClient({
       <nav className="flex-1 overflow-y-auto px-3 py-5 space-y-6">
         {navGroups.map((g) => (
           <div key={g.group}>
-            <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+            <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               {g.group}
             </p>
             <div className="mt-1.5 space-y-1">
@@ -528,10 +528,10 @@ export function AdminWorkspaceClient({
                   key={item.key}
                   type="button"
                   onClick={() => handleSelectSection(item.key)}
-                  className={`w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition ${
+                  className={`w-full flex items-center gap-2.5 rounded-none px-3 py-2 text-sm font-medium transition ${
                     section === item.key
-                      ? "bg-zinc-900 text-white"
-                      : "text-zinc-700 hover:bg-stone-100"
+                      ? "bg-foreground text-white"
+                      : "text-foreground hover:bg-secondary"
                   }`}
                 >
                   {SECTION_ICONS[item.key]}
@@ -543,13 +543,13 @@ export function AdminWorkspaceClient({
         ))}
       </nav>
 
-      <div className="border-t border-stone-200 p-4 text-xs">
-        <p className="font-semibold text-zinc-900 truncate">{user.fullName}</p>
-        <p className="text-zinc-500 truncate">{user.email}</p>
+      <div className="border-t border-border p-4 text-xs">
+        <p className="font-semibold text-foreground truncate">{user.fullName}</p>
+        <p className="text-muted-foreground truncate">{user.email}</p>
         <button
           type="button"
           onClick={handleLogout}
-          className="mt-3 w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-stone-50"
+          className="mt-3 w-full inline-flex items-center justify-center gap-1.5 rounded-none border border-border bg-white px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-background"
         >
           <LogOut className="h-3.5 w-3.5" /> Sign Out
         </button>
@@ -558,9 +558,9 @@ export function AdminWorkspaceClient({
   );
 
   return (
-    <div className="min-h-screen flex bg-stone-50 text-zinc-900">
+    <div className="min-h-screen flex bg-background text-foreground">
       {/* Desktop Admin Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-stone-200 bg-white">
+      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-border bg-white">
         {sidebarContent}
       </aside>
 
@@ -580,20 +580,20 @@ export function AdminWorkspaceClient({
       {/* Main Workspace Area */}
       <div className="flex-1 flex flex-col lg:pl-64 min-w-0">
         {/* Dedicated Admin Topbar + Breadcrumbs */}
-        <header className="sticky top-0 z-30 h-16 border-b border-stone-200 bg-white/95 backdrop-blur px-4 sm:px-6 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-30 h-16 border-b border-border bg-white/95 backdrop-blur px-4 sm:px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden rounded-lg border border-stone-200 p-2 text-zinc-700 hover:bg-stone-100"
+              className="lg:hidden rounded-none border border-border p-2 text-foreground hover:bg-secondary"
               aria-label="Open navigation"
             >
               <Menu className="h-4 w-4" />
             </button>
             <div className="flex items-center gap-1.5 text-xs sm:text-sm truncate">
-              <span className="text-zinc-500 font-medium">Workspace</span>
-              <ChevronRight className="h-3.5 w-3.5 text-zinc-400 shrink-0" />
-              <span className="font-bold text-zinc-900 truncate">
+              <span className="text-muted-foreground font-medium">Workspace</span>
+              <ChevronRight className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+              <span className="font-bold text-foreground truncate">
                 {activeNavItem?.label || "Overview"}
               </span>
             </div>
@@ -601,17 +601,17 @@ export function AdminWorkspaceClient({
 
           <div className="flex items-center gap-2 sm:gap-3">
             {toast && (
-              <span className="hidden md:inline-block rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-semibold text-emerald-800">
+              <span className="hidden md:inline-block rounded-none bg-emerald-50 border border-stock/30 px-3 py-1 text-xs font-semibold text-stock">
                 {toast}
               </span>
             )}
-            <span className="hidden sm:inline-flex items-center rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
+            <span className="hidden sm:inline-flex items-center rounded-none bg-amber-50 border border-preorder/30 px-2.5 py-0.5 text-xs font-semibold text-preorder">
               {getRoleLabel(user.role)}
             </span>
             <button
               type="button"
               onClick={loadAll}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-stone-50"
+              className="inline-flex items-center gap-1.5 rounded-none border border-border bg-white px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-background"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Refresh</span>
@@ -621,19 +621,19 @@ export function AdminWorkspaceClient({
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
           {toast && (
-            <div className="md:hidden rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-xs font-semibold text-emerald-800">
+            <div className="md:hidden rounded-none bg-emerald-50 border border-stock/30 px-4 py-2.5 text-xs font-semibold text-stock">
               {toast}
             </div>
           )}
 
           {error && (
-            <div className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700 border border-rose-200">
+            <div className="rounded-none bg-red-50 p-4 text-sm text-destructive border border-destructive/30">
               {error}
             </div>
           )}
 
           {loading && !dashboard && orders.length === 0 && customers.length === 0 && (
-            <div className="py-12 text-center text-sm text-zinc-500">
+            <div className="py-12 text-center text-sm text-muted-foreground">
               Loading workspace data...
             </div>
           )}
@@ -642,35 +642,35 @@ export function AdminWorkspaceClient({
           {section === "dashboard" && dashboard && (
             <>
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="rounded-2xl border border-stone-200 bg-white p-4">
-                  <p className="text-xs text-zinc-500">Paid Revenue</p>
-                  <p className="mt-1 text-xl font-bold text-zinc-900">
+                <div className="rounded-none border border-border bg-white p-4">
+                  <p className="text-xs text-muted-foreground">Paid Revenue</p>
+                  <p className="mt-1 text-xl font-bold text-foreground">
                     {formatMoney(dashboard.kpis.totalRevenueCents, currency)}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-stone-200 bg-white p-4">
-                  <p className="text-xs text-zinc-500">Awaiting Fulfilment</p>
-                  <p className="mt-1 text-xl font-bold text-amber-700">
+                <div className="rounded-none border border-border bg-white p-4">
+                  <p className="text-xs text-muted-foreground">Awaiting Fulfilment</p>
+                  <p className="mt-1 text-xl font-bold text-preorder">
                     {dashboard.kpis.awaitingFulfilment}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-stone-200 bg-white p-4">
-                  <p className="text-xs text-zinc-500">Low / Out of Stock</p>
-                  <p className="mt-1 text-xl font-bold text-rose-700">
+                <div className="rounded-none border border-border bg-white p-4">
+                  <p className="text-xs text-muted-foreground">Low / Out of Stock</p>
+                  <p className="mt-1 text-xl font-bold text-destructive">
                     {dashboard.inventorySummary.lowStockCount} /{" "}
                     {dashboard.inventorySummary.outOfStockCount}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-stone-200 bg-white p-4">
-                  <p className="text-xs text-zinc-500">Stock Valuation</p>
-                  <p className="mt-1 text-xl font-bold text-zinc-900">
+                <div className="rounded-none border border-border bg-white p-4">
+                  <p className="text-xs text-muted-foreground">Stock Valuation</p>
+                  <p className="mt-1 text-xl font-bold text-foreground">
                     {formatMoney(dashboard.inventorySummary.totalValuationCents, currency)}
                   </p>
                 </div>
               </div>
 
               {dashboard.kpis.failedShipments > 0 && can("fulfilment:read") && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-none border border-destructive/30 bg-red-50 p-4 text-sm text-destructive">
                   <span className="inline-flex items-center gap-2 font-semibold">
                     <AlertTriangle className="h-4 w-4" />
                     {dashboard.kpis.failedShipments} failed fulfilment task(s) require attention
@@ -685,15 +685,15 @@ export function AdminWorkspaceClient({
                 </div>
               )}
 
-              <div className="rounded-2xl border border-stone-200 bg-white p-5 overflow-x-auto">
-                <h2 className="text-base font-bold text-zinc-900">
+              <div className="rounded-none border border-border bg-white p-5 overflow-x-auto">
+                <h2 className="text-base font-bold text-foreground">
                   Sales by Product
                 </h2>
                 {dashboard.salesByProduct.length === 0 ? (
-                  <p className="mt-3 text-xs text-zinc-500">No paid orders yet.</p>
+                  <p className="mt-3 text-xs text-muted-foreground">No paid orders yet.</p>
                 ) : (
                   <table className="mt-3 w-full text-left text-sm">
-                    <thead className="border-b border-stone-200 text-xs text-zinc-500">
+                    <thead className="border-b border-border text-xs text-muted-foreground">
                       <tr>
                         <th className="py-2">Product</th>
                         <th className="py-2">SKU</th>
@@ -701,11 +701,11 @@ export function AdminWorkspaceClient({
                         <th className="py-2 text-right">Revenue</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-stone-100">
+                    <tbody className="divide-y divide-border">
                       {dashboard.salesByProduct.map((p: any) => (
                         <tr key={p.sku}>
                           <td className="py-2 font-medium">{p.productName}</td>
-                          <td className="py-2 text-xs text-zinc-500">{p.sku}</td>
+                          <td className="py-2 text-xs text-muted-foreground">{p.sku}</td>
                           <td className="py-2">{p.unitsSold}</td>
                           <td className="py-2 text-right font-semibold">
                             {formatMoney(p.revenueCents, currency)}
@@ -724,10 +724,10 @@ export function AdminWorkspaceClient({
             <div className="space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-bold text-zinc-900">
+                  <h2 className="text-lg font-bold text-foreground">
                     Customer Directory &amp; Support
                   </h2>
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-xs text-muted-foreground">
                     Look up customer accounts, inspect recent orders, and log recorded support actions.
                   </p>
                 </div>
@@ -743,11 +743,11 @@ export function AdminWorkspaceClient({
                     value={customerSearch}
                     onChange={(e) => setCustomerSearch(e.target.value)}
                     placeholder="Search name or email..."
-                    className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm"
+                    className="rounded-none border border-border bg-white px-3 py-1.5 text-sm"
                   />
                   <button
                     type="submit"
-                    className="rounded-lg bg-zinc-900 px-3.5 py-1.5 text-xs font-semibold text-white"
+                    className="rounded-none bg-foreground px-3.5 py-1.5 text-xs font-semibold text-white"
                   >
                     Search
                   </button>
@@ -755,7 +755,7 @@ export function AdminWorkspaceClient({
               </div>
 
               {customers.length === 0 ? (
-                <div className="rounded-2xl border border-stone-200 bg-white p-8 text-center text-sm text-zinc-500">
+                <div className="rounded-none border border-border bg-white p-8 text-center text-sm text-muted-foreground">
                   No customer records matched your search.
                 </div>
               ) : (
@@ -763,15 +763,15 @@ export function AdminWorkspaceClient({
                   {customers.map((c) => (
                     <div
                       key={c.id}
-                      className="rounded-2xl border border-stone-200 bg-white p-5 space-y-3"
+                      className="rounded-none border border-border bg-white p-5 space-y-3"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
-                          <p className="font-bold text-zinc-900">{c.fullName}</p>
-                          <p className="text-xs text-zinc-500">
+                          <p className="font-bold text-foreground">{c.fullName}</p>
+                          <p className="text-xs text-muted-foreground">
                             {c.email} {c.phone ? `· ${c.phone}` : ""}
                           </p>
-                          <p className="text-xs text-zinc-400 mt-0.5">
+                          <p className="text-xs text-muted-foreground mt-0.5">
                             {c._count.orders} orders · {c._count.returnRequests} returns · {c._count.addresses} saved addresses
                           </p>
                         </div>
@@ -779,7 +779,7 @@ export function AdminWorkspaceClient({
                           <button
                             type="button"
                             onClick={() => setAssistCustomer(c)}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-zinc-800"
+                            className="inline-flex items-center gap-1.5 rounded-none bg-foreground px-3 py-1.5 text-xs font-semibold text-white hover:bg-foreground/90"
                           >
                             <MessageSquare className="h-3.5 w-3.5" />
                             Log Assistance / Notify
@@ -788,20 +788,20 @@ export function AdminWorkspaceClient({
                       </div>
 
                       {c.orders?.length > 0 && (
-                        <div className="border-t border-stone-100 pt-3 space-y-1.5 text-xs">
-                          <p className="font-semibold text-zinc-700">Recent Orders</p>
+                        <div className="border-t border-border pt-3 space-y-1.5 text-xs">
+                          <p className="font-semibold text-foreground">Recent Orders</p>
                           {c.orders.map((o: any) => (
                             <div
                               key={o.id}
-                              className="flex flex-wrap justify-between gap-2 text-zinc-600"
+                              className="flex flex-wrap justify-between gap-2 text-muted-foreground"
                             >
-                              <span className="font-mono font-semibold text-zinc-900">
+                              <span className="font-mono font-semibold text-foreground">
                                 {o.orderNumber}
                               </span>
                               <span>
                                 {o.orderStatus} / {o.paymentStatus} / {o.fulfilmentStatus}
                               </span>
-                              <span className="font-semibold text-zinc-900">
+                              <span className="font-semibold text-foreground">
                                 {formatMoney(o.totalCents, o.currency)}
                               </span>
                             </div>
@@ -817,24 +817,24 @@ export function AdminWorkspaceClient({
                 <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
                   <form
                     onSubmit={handleSendSupportAssist}
-                    className="w-full max-w-md rounded-2xl bg-white p-6 space-y-4 shadow-xl"
+                    className="w-full max-w-md rounded-none bg-white p-6 space-y-4 shadow-xl"
                   >
-                    <h3 className="text-base font-bold text-zinc-900">
+                    <h3 className="text-base font-bold text-foreground">
                       Support Assistance — {assistCustomer.fullName}
                     </h3>
                     <div>
-                      <label className="block text-xs font-semibold text-zinc-700">
+                      <label className="block text-xs font-semibold text-foreground">
                         Subject
                       </label>
                       <input
                         required
                         value={assistTitle}
                         onChange={(e) => setAssistTitle(e.target.value)}
-                        className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                        className="mt-1 w-full rounded-none border border-border px-3 py-2 text-sm"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-zinc-700">
+                      <label className="block text-xs font-semibold text-foreground">
                         Message (logged to audit trail &amp; sent to customer)
                       </label>
                       <textarea
@@ -842,20 +842,20 @@ export function AdminWorkspaceClient({
                         rows={3}
                         value={assistMessage}
                         onChange={(e) => setAssistMessage(e.target.value)}
-                        className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                        className="mt-1 w-full rounded-none border border-border px-3 py-2 text-sm"
                       />
                     </div>
                     <div className="flex justify-end gap-2">
                       <button
                         type="button"
                         onClick={() => setAssistCustomer(null)}
-                        className="rounded-lg border border-stone-300 px-4 py-2 text-xs font-semibold"
+                        className="rounded-none border border-border px-4 py-2 text-xs font-semibold"
                       >
                         Cancel
                       </button>
                       <button
                         type="submit"
-                        className="rounded-lg bg-zinc-900 px-4 py-2 text-xs font-semibold text-white"
+                        className="rounded-none bg-foreground px-4 py-2 text-xs font-semibold text-white"
                       >
                         Record &amp; Send
                       </button>
@@ -868,14 +868,14 @@ export function AdminWorkspaceClient({
 
           {/* ORDERS */}
           {section === "orders" && can("orders:read") && (
-            <div className="rounded-2xl border border-stone-200 bg-white overflow-x-auto">
+            <div className="rounded-none border border-border bg-white overflow-x-auto">
               {orders.length === 0 ? (
-                <div className="p-8 text-center text-sm text-zinc-500">
+                <div className="p-8 text-center text-sm text-muted-foreground">
                   No orders placed yet.
                 </div>
               ) : (
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase text-zinc-500">
+                  <thead className="border-b border-border bg-background text-xs uppercase text-muted-foreground">
                     <tr>
                       <th className="px-4 py-3">Order</th>
                       <th className="px-4 py-3">Customer</th>
@@ -885,25 +885,25 @@ export function AdminWorkspaceClient({
                       {can("orders:cancel") && <th className="px-4 py-3">Action</th>}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-stone-100">
+                  <tbody className="divide-y divide-border">
                     {orders.map((o) => (
                       <tr key={o.id}>
                         <td className="px-4 py-3 font-semibold">{o.orderNumber}</td>
                         <td className="px-4 py-3 text-xs">
                           <div>{o.customerName}</div>
-                          <div className="text-zinc-400">
+                          <div className="text-muted-foreground">
                             {o.user?.email || o.guestEmail}
                           </div>
                         </td>
                         <td className="px-4 py-3 text-xs">{o.fulfilmentMethodName}</td>
                         <td className="px-4 py-3 text-[11px] font-semibold space-x-1">
-                          <span className="rounded bg-stone-100 px-1.5 py-0.5">
+                          <span className="rounded bg-secondary px-1.5 py-0.5">
                             {o.orderStatus}
                           </span>
-                          <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-emerald-800">
+                          <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-stock">
                             {o.paymentStatus}
                           </span>
-                          <span className="rounded bg-amber-50 px-1.5 py-0.5 text-amber-900">
+                          <span className="rounded bg-amber-50 px-1.5 py-0.5 text-preorder">
                             {o.fulfilmentStatus}
                           </span>
                         </td>
@@ -919,7 +919,7 @@ export function AdminWorkspaceClient({
                                 <button
                                   type="button"
                                   onClick={() => handleCancelOrder(o.id)}
-                                  className="text-xs font-semibold text-rose-600 hover:underline"
+                                  className="text-xs font-semibold text-destructive hover:underline"
                                 >
                                   Cancel
                                 </button>
@@ -940,9 +940,9 @@ export function AdminWorkspaceClient({
               {can("products:manage") && (
                 <form
                   onSubmit={handleCreateProduct}
-                  className="rounded-2xl border border-stone-200 bg-white p-5 space-y-4"
+                  className="rounded-none border border-border bg-white p-5 space-y-4"
                 >
-                  <h2 className="text-base font-bold text-zinc-900 inline-flex items-center gap-1.5">
+                  <h2 className="text-base font-bold text-foreground inline-flex items-center gap-1.5">
                     <Plus className="h-4 w-4" /> Create Physical Product
                   </h2>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -951,14 +951,14 @@ export function AdminWorkspaceClient({
                       placeholder="Product Name"
                       value={newProd.name}
                       onChange={(e) => setNewProd({ ...newProd, name: e.target.value })}
-                      className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                      className="rounded-none border border-border px-3 py-2 text-sm"
                     />
                     <input
                       required
                       placeholder="SKU (e.g. CRT-NEW-01)"
                       value={newProd.sku}
                       onChange={(e) => setNewProd({ ...newProd, sku: e.target.value })}
-                      className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                      className="rounded-none border border-border px-3 py-2 text-sm"
                     />
                     <input
                       required
@@ -969,7 +969,7 @@ export function AdminWorkspaceClient({
                       onChange={(e) =>
                         setNewProd({ ...newProd, basePriceDollars: e.target.value })
                       }
-                      className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                      className="rounded-none border border-border px-3 py-2 text-sm"
                     />
                     <input
                       placeholder="Short Description"
@@ -977,7 +977,7 @@ export function AdminWorkspaceClient({
                       onChange={(e) =>
                         setNewProd({ ...newProd, shortDescription: e.target.value })
                       }
-                      className="sm:col-span-2 rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                      className="sm:col-span-2 rounded-none border border-border px-3 py-2 text-sm"
                     />
                     <input
                       type="number"
@@ -986,21 +986,21 @@ export function AdminWorkspaceClient({
                       onChange={(e) =>
                         setNewProd({ ...newProd, initialStock: e.target.value })
                       }
-                      className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                      className="rounded-none border border-border px-3 py-2 text-sm"
                     />
                   </div>
                   <button
                     type="submit"
-                    className="rounded-xl bg-zinc-900 px-4 py-2 text-xs font-semibold text-white"
+                    className="rounded-none bg-foreground px-4 py-2 text-xs font-semibold text-white"
                   >
                     Create Product
                   </button>
                 </form>
               )}
 
-              <div className="rounded-2xl border border-stone-200 bg-white overflow-x-auto">
+              <div className="rounded-none border border-border bg-white overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase text-zinc-500">
+                  <thead className="border-b border-border bg-background text-xs uppercase text-muted-foreground">
                     <tr>
                       <th className="px-4 py-3">Product</th>
                       <th className="px-4 py-3">Type</th>
@@ -1009,12 +1009,12 @@ export function AdminWorkspaceClient({
                       {can("products:manage") && <th className="px-4 py-3">Action</th>}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-stone-100">
+                  <tbody className="divide-y divide-border">
                     {products.map((p) => (
                       <tr key={p.id}>
                         <td className="px-4 py-3">
-                          <div className="font-semibold text-zinc-900">{p.name}</div>
-                          <div className="text-xs text-zinc-400">{p.sku}</div>
+                          <div className="font-semibold text-foreground">{p.name}</div>
+                          <div className="text-xs text-muted-foreground">{p.sku}</div>
                         </td>
                         <td className="px-4 py-3 text-xs">{p.productType}</td>
                         <td className="px-4 py-3 font-medium">
@@ -1028,7 +1028,7 @@ export function AdminWorkspaceClient({
                             <button
                               type="button"
                               onClick={() => toggleProductStatus(p)}
-                              className="text-xs font-semibold text-zinc-900 underline"
+                              className="text-xs font-semibold text-foreground underline"
                             >
                               {p.publicationStatus === "PUBLISHED"
                                 ? "Unpublish"
@@ -1050,16 +1050,16 @@ export function AdminWorkspaceClient({
               {can("inventory:adjust") && (
                 <form
                   onSubmit={handleAdjustInventory}
-                  className="rounded-2xl border border-stone-200 bg-white p-5 space-y-4"
+                  className="rounded-none border border-border bg-white p-5 space-y-4"
                 >
-                  <h2 className="text-base font-bold text-zinc-900">
+                  <h2 className="text-base font-bold text-foreground">
                     Record Stock Adjustment (Immutable Ledger)
                   </h2>
                   <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                     <select
                       value={adjItemId}
                       onChange={(e) => setAdjItemId(e.target.value)}
-                      className="sm:col-span-2 rounded-lg border border-stone-300 px-3 py-2 text-sm bg-white"
+                      className="sm:col-span-2 rounded-none border border-border px-3 py-2 text-sm bg-white"
                     >
                       {inventory.items.map((item: any) => (
                         <option key={item.id} value={item.id}>
@@ -1072,7 +1072,7 @@ export function AdminWorkspaceClient({
                     <select
                       value={adjType}
                       onChange={(e) => setAdjType(e.target.value as any)}
-                      className="rounded-lg border border-stone-300 px-3 py-2 text-sm bg-white"
+                      className="rounded-none border border-border px-3 py-2 text-sm bg-white"
                     >
                       <option value="RECEIVE">Direct Receive Goods (no procurement)</option>
                       <option value="ADJUSTMENT">Manual Adjustment</option>
@@ -1083,18 +1083,18 @@ export function AdminWorkspaceClient({
                       required
                       value={adjQty}
                       onChange={(e) => setAdjQty(e.target.value)}
-                      className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                      className="rounded-none border border-border px-3 py-2 text-sm"
                     />
                     <input
                       required
                       placeholder="Reason for movement"
                       value={adjReason}
                       onChange={(e) => setAdjReason(e.target.value)}
-                      className="sm:col-span-3 rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                      className="sm:col-span-3 rounded-none border border-border px-3 py-2 text-sm"
                     />
                     <button
                       type="submit"
-                      className="rounded-xl bg-zinc-900 px-4 py-2 text-xs font-semibold text-white"
+                      className="rounded-none bg-foreground px-4 py-2 text-xs font-semibold text-white"
                     >
                       Post Movement
                     </button>
@@ -1102,9 +1102,9 @@ export function AdminWorkspaceClient({
                 </form>
               )}
 
-              <div className="rounded-2xl border border-stone-200 bg-white overflow-x-auto">
+              <div className="rounded-none border border-border bg-white overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase text-zinc-500">
+                  <thead className="border-b border-border bg-background text-xs uppercase text-muted-foreground">
                     <tr>
                       <th className="px-4 py-3">Item</th>
                       <th className="px-4 py-3">On Hand</th>
@@ -1114,61 +1114,61 @@ export function AdminWorkspaceClient({
                       <th className="px-4 py-3">Sold</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-stone-100">
+                  <tbody className="divide-y divide-border">
                     {inventory.items.map((i: any) => (
                       <tr key={i.id}>
                         <td className="px-4 py-3">
                           <div className="font-semibold">{i.product.name}</div>
-                          <div className="text-xs text-zinc-500">
+                          <div className="text-xs text-muted-foreground">
                             {i.variant?.title || "Simple"} · {i.variant?.sku || i.product.sku}
                           </div>
                         </td>
                         <td className="px-4 py-3">{i.stockQty}</td>
-                        <td className="px-4 py-3 text-amber-700 font-medium">
+                        <td className="px-4 py-3 text-preorder font-medium">
                           {i.reservedQty}
                         </td>
-                        <td className="px-4 py-3 text-rose-700">{i.damagedQty}</td>
+                        <td className="px-4 py-3 text-destructive">{i.damagedQty}</td>
                         <td className="px-4 py-3 font-bold">
                           <span
                             className={
                               i.isOutOfStock
-                                ? "text-rose-600"
+                                ? "text-destructive"
                                 : i.isLowStock
                                 ? "text-amber-600"
-                                : "text-emerald-700"
+                                : "text-stock"
                             }
                           >
                             {i.availableQty}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-zinc-500">{i.soldQty}</td>
+                        <td className="px-4 py-3 text-muted-foreground">{i.soldQty}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
 
-              <div className="rounded-2xl border border-stone-200 bg-white p-5">
-                <h3 className="text-sm font-bold text-zinc-900">
+              <div className="rounded-none border border-border bg-white p-5">
+                <h3 className="text-sm font-bold text-foreground">
                   Recent Inventory Ledger Movements
                 </h3>
                 <div className="mt-3 space-y-2 text-xs">
                   {inventory.movements.slice(0, 15).map((m: any) => (
                     <div
                       key={m.id}
-                      className="flex flex-wrap justify-between border-b border-stone-100 pb-2"
+                      className="flex flex-wrap justify-between border-b border-border pb-2"
                     >
                       <div>
-                        <span className="font-bold text-zinc-900">
+                        <span className="font-bold text-foreground">
                           {m.movementType}
                         </span>{" "}
                         · {m.inventoryItem.product.name}{" "}
                         {m.inventoryItem.variant
                           ? `(${m.inventoryItem.variant.title})`
                           : ""}{" "}
-                        — <span className="text-zinc-600">{m.reason}</span>
+                        — <span className="text-muted-foreground">{m.reason}</span>
                       </div>
-                      <div className="text-zinc-500">
+                      <div className="text-muted-foreground">
                         {m.previousQty} &rarr; <strong>{m.resultingQty}</strong> (
                         {m.adjustmentQty >= 0
                           ? `+${m.adjustmentQty}`
@@ -1187,7 +1187,7 @@ export function AdminWorkspaceClient({
             can("fulfilment:read") &&
             fulfilment && (
               <div className="space-y-4">
-                <h2 className="text-lg font-bold text-zinc-900">
+                <h2 className="text-lg font-bold text-foreground">
                   {section === "collection"
                     ? "Collection Counter Management"
                     : "Fulfilment Queue & Shipments"}
@@ -1197,7 +1197,7 @@ export function AdminWorkspaceClient({
                     ? s.order.fulfilmentType === "COLLECTION"
                     : true
                 ).length === 0 ? (
-                  <div className="rounded-2xl border border-stone-200 bg-white p-8 text-center text-sm text-zinc-500">
+                  <div className="rounded-none border border-border bg-white p-8 text-center text-sm text-muted-foreground">
                     No fulfilment tasks in this queue.
                   </div>
                 ) : (
@@ -1210,48 +1210,48 @@ export function AdminWorkspaceClient({
                     .map((s: any) => (
                       <div
                         key={s.id}
-                        className="rounded-2xl border border-stone-200 bg-white p-5 space-y-3"
+                        className="rounded-none border border-border bg-white p-5 space-y-3"
                       >
                         <div className="flex flex-wrap justify-between items-start gap-2">
                           <div>
-                            <p className="font-bold text-zinc-900">
+                            <p className="font-bold text-foreground">
                               {s.order.orderNumber} · {s.order.customerName}
                             </p>
-                            <p className="text-xs text-zinc-500">
+                            <p className="text-xs text-muted-foreground">
                               {s.order.fulfilmentType} ({s.order.fulfilmentMethodName}) · Provider:{" "}
                               <code className="font-mono">{s.providerKey}</code>
                             </p>
                             {s.trackingNumber && (
-                              <p className="text-xs text-zinc-700 mt-1">
+                              <p className="text-xs text-foreground mt-1">
                                 Tracking: <strong>{s.trackingNumber}</strong> ({s.carrierName})
                               </p>
                             )}
                             {s.failureReason && (
-                              <p className="text-xs text-rose-600 font-semibold mt-1">
+                              <p className="text-xs text-destructive font-semibold mt-1">
                                 Error: {s.failureReason}
                               </p>
                             )}
                           </div>
-                          <span className="rounded-full bg-stone-100 px-3 py-1 text-xs font-bold text-zinc-900">
+                          <span className="rounded-none bg-secondary px-3 py-1 text-xs font-bold text-foreground">
                             {s.status}
                           </span>
                         </div>
 
                         {can("fulfilment:manage") && (
-                          <div className="flex flex-wrap gap-2 pt-2 border-t border-stone-100">
+                          <div className="flex flex-wrap gap-2 pt-2 border-t border-border">
                             {s.status === "FAILED" && can("fulfilment:retry") ? (
                               <>
                                 <button
                                   type="button"
                                   onClick={() => handleRetryShipment(s.id, false)}
-                                  className="rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-white"
+                                  className="rounded-none bg-foreground px-3 py-1.5 text-xs font-semibold text-white"
                                 >
                                   Retry Provider
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => handleRetryShipment(s.id, true)}
-                                  className="rounded-lg border border-zinc-900 px-3 py-1.5 text-xs font-semibold text-zinc-900"
+                                  className="rounded-none border border-foreground px-3 py-1.5 text-xs font-semibold text-foreground"
                                 >
                                   Switch to Manual Fulfilment
                                 </button>
@@ -1261,7 +1261,7 @@ export function AdminWorkspaceClient({
                                 <button
                                   type="button"
                                   onClick={() => handleUpdateShipment(s.id, "PREPARING")}
-                                  className="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-semibold"
+                                  className="rounded-none border border-border px-3 py-1.5 text-xs font-semibold"
                                 >
                                   Mark Preparing
                                 </button>
@@ -1270,14 +1270,14 @@ export function AdminWorkspaceClient({
                                   onClick={() =>
                                     handleUpdateShipment(s.id, "READY_FOR_COLLECTION")
                                   }
-                                  className="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-zinc-950"
+                                  className="rounded-none bg-amber-500 px-3 py-1.5 text-xs font-semibold text-foreground"
                                 >
                                   Ready for Collection
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => handleUpdateShipment(s.id, "COLLECTED")}
-                                  className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white"
+                                  className="rounded-none bg-stock px-3 py-1.5 text-xs font-semibold text-white"
                                 >
                                   Confirm Collected
                                 </button>
@@ -1287,7 +1287,7 @@ export function AdminWorkspaceClient({
                                 <button
                                   type="button"
                                   onClick={() => handleUpdateShipment(s.id, "PREPARING")}
-                                  className="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-semibold"
+                                  className="rounded-none border border-border px-3 py-1.5 text-xs font-semibold"
                                 >
                                   Preparing
                                 </button>
@@ -1296,7 +1296,7 @@ export function AdminWorkspaceClient({
                                   onClick={() =>
                                     handleUpdateShipment(s.id, "READY_FOR_DISPATCH")
                                   }
-                                  className="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-semibold"
+                                  className="rounded-none border border-border px-3 py-1.5 text-xs font-semibold"
                                 >
                                   Ready for Dispatch
                                 </button>
@@ -1305,14 +1305,14 @@ export function AdminWorkspaceClient({
                                   onClick={() =>
                                     handleUpdateShipment(s.id, "DISPATCHED", true)
                                   }
-                                  className="rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-white"
+                                  className="rounded-none bg-foreground px-3 py-1.5 text-xs font-semibold text-white"
                                 >
                                   Dispatch + Add Tracking
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => handleUpdateShipment(s.id, "DELIVERED")}
-                                  className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white"
+                                  className="rounded-none bg-stock px-3 py-1.5 text-xs font-semibold text-white"
                                 >
                                   Mark Delivered
                                 </button>
@@ -1329,38 +1329,38 @@ export function AdminWorkspaceClient({
           {/* RETURNS */}
           {section === "returns" && can("returns:read") && (
             <div className="space-y-4">
-              <h2 className="text-lg font-bold text-zinc-900">
+              <h2 className="text-lg font-bold text-foreground">
                 Returns, Inspection &amp; Refunds
               </h2>
               {returns.length === 0 ? (
-                <div className="rounded-2xl border border-stone-200 bg-white p-8 text-center text-sm text-zinc-500">
+                <div className="rounded-none border border-border bg-white p-8 text-center text-sm text-muted-foreground">
                   No return requests submitted.
                 </div>
               ) : (
                 returns.map((r) => (
                   <div
                     key={r.id}
-                    className="rounded-2xl border border-stone-200 bg-white p-5 space-y-3"
+                    className="rounded-none border border-border bg-white p-5 space-y-3"
                   >
                     <div className="flex justify-between items-start">
                       <div>
-                        <p className="font-bold text-zinc-900">
+                        <p className="font-bold text-foreground">
                           {r.returnNumber} · Order {r.order?.orderNumber}
                         </p>
-                        <p className="text-xs text-zinc-500">
+                        <p className="text-xs text-muted-foreground">
                           {r.requestType} · Reason: {r.reason}
                         </p>
                       </div>
-                      <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900">
+                      <span className="rounded-none bg-amber-100 px-3 py-1 text-xs font-bold text-preorder">
                         {r.status}
                       </span>
                     </div>
 
-                    <div className="space-y-2 border-t border-stone-100 pt-3">
+                    <div className="space-y-2 border-t border-border pt-3">
                       {r.items.map((item: any) => (
                         <div
                           key={item.id}
-                          className="flex flex-wrap items-center justify-between gap-2 text-xs bg-stone-50 p-2.5 rounded-lg"
+                          className="flex flex-wrap items-center justify-between gap-2 text-xs bg-background p-2.5 rounded-none"
                         >
                           <span>
                             {item.orderItem.productName} &times; {item.quantity} · Condition:{" "}
@@ -1379,7 +1379,7 @@ export function AdminWorkspaceClient({
                                     restockDecision: "RESTOCKED",
                                   })
                                 }
-                                className="rounded bg-emerald-600 px-2.5 py-1 text-white font-semibold"
+                                className="rounded bg-stock px-2.5 py-1 text-white font-semibold"
                               >
                                 Approve &amp; Restock
                               </button>
@@ -1393,7 +1393,7 @@ export function AdminWorkspaceClient({
                                     restockDecision: "DAMAGED",
                                   })
                                 }
-                                className="rounded bg-rose-600 px-2.5 py-1 text-white font-semibold"
+                                className="rounded bg-destructive px-2.5 py-1 text-white font-semibold"
                               >
                                 Quarantine Damaged
                               </button>
@@ -1415,7 +1415,7 @@ export function AdminWorkspaceClient({
                                 decision: "APPROVED",
                               })
                             }
-                            className="rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-white"
+                            className="rounded-none bg-foreground px-3 py-1.5 text-xs font-semibold text-white"
                           >
                             Approve Return
                           </button>
@@ -1428,7 +1428,7 @@ export function AdminWorkspaceClient({
                                 decision: "REJECTED",
                               })
                             }
-                            className="rounded-lg border border-rose-300 px-3 py-1.5 text-xs font-semibold text-rose-700"
+                            className="rounded-none border border-destructive/40 px-3 py-1.5 text-xs font-semibold text-destructive"
                           >
                             Reject
                           </button>
@@ -1444,7 +1444,7 @@ export function AdminWorkspaceClient({
                                 returnRequestId: r.id,
                               })
                             }
-                            className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white"
+                            className="rounded-none bg-stock px-3 py-1.5 text-xs font-semibold text-white"
                           >
                             Process Refund via Payment Adapter
                           </button>
@@ -1462,21 +1462,21 @@ export function AdminWorkspaceClient({
               {can("discounts:manage") && (
                 <form
                   onSubmit={handleCreateDiscount}
-                  className="rounded-2xl border border-stone-200 bg-white p-5 grid grid-cols-1 sm:grid-cols-5 gap-3"
+                  className="rounded-none border border-border bg-white p-5 grid grid-cols-1 sm:grid-cols-5 gap-3"
                 >
                   <input
                     required
                     placeholder="CODE (e.g. SAVE15)"
                     value={newDisc.code}
                     onChange={(e) => setNewDisc({ ...newDisc, code: e.target.value })}
-                    className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                    className="rounded-none border border-border px-3 py-2 text-sm"
                   />
                   <select
                     value={newDisc.discountType}
                     onChange={(e) =>
                       setNewDisc({ ...newDisc, discountType: e.target.value })
                     }
-                    className="rounded-lg border border-stone-300 px-3 py-2 text-sm bg-white"
+                    className="rounded-none border border-border px-3 py-2 text-sm bg-white"
                   >
                     <option value="PERCENTAGE">Percentage (%)</option>
                     <option value="FIXED_AMOUNT">Fixed (cents)</option>
@@ -1486,7 +1486,7 @@ export function AdminWorkspaceClient({
                     type="number"
                     value={newDisc.value}
                     onChange={(e) => setNewDisc({ ...newDisc, value: e.target.value })}
-                    className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                    className="rounded-none border border-border px-3 py-2 text-sm"
                   />
                   <input
                     type="number"
@@ -1496,20 +1496,20 @@ export function AdminWorkspaceClient({
                     onChange={(e) =>
                       setNewDisc({ ...newDisc, minOrderDollars: e.target.value })
                     }
-                    className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                    className="rounded-none border border-border px-3 py-2 text-sm"
                   />
                   <button
                     type="submit"
-                    className="rounded-xl bg-zinc-900 px-4 py-2 text-xs font-semibold text-white"
+                    className="rounded-none bg-foreground px-4 py-2 text-xs font-semibold text-white"
                   >
                     Add Code
                   </button>
                 </form>
               )}
 
-              <div className="rounded-2xl border border-stone-200 bg-white overflow-x-auto">
+              <div className="rounded-none border border-border bg-white overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase text-zinc-500">
+                  <thead className="border-b border-border bg-background text-xs uppercase text-muted-foreground">
                     <tr>
                       <th className="px-4 py-3">Code</th>
                       <th className="px-4 py-3">Type</th>
@@ -1517,7 +1517,7 @@ export function AdminWorkspaceClient({
                       <th className="px-4 py-3">Uses</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-stone-100">
+                  <tbody className="divide-y divide-border">
                     {discounts.map((d) => (
                       <tr key={d.id}>
                         <td className="px-4 py-3 font-mono font-bold">{d.code}</td>
@@ -1535,11 +1535,11 @@ export function AdminWorkspaceClient({
           {/* SETTINGS */}
           {section === "settings" && can("settings:read") && config && (
             <div className="space-y-6">
-              <div className="rounded-2xl border border-stone-200 bg-white p-6 space-y-4">
-                <h2 className="text-lg font-bold text-zinc-900">
+              <div className="rounded-none border border-border bg-white p-6 space-y-4">
+                <h2 className="text-lg font-bold text-foreground">
                   Operational Feature Toggles
                 </h2>
-                <p className="text-xs text-zinc-500">
+                <p className="text-xs text-muted-foreground">
                   Disabling Collection or Exchanges dynamically updates storefront checkout and Admin navigation.
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
@@ -1552,9 +1552,9 @@ export function AdminWorkspaceClient({
                   ].map((toggle) => (
                     <label
                       key={toggle.key}
-                      className="flex items-center justify-between rounded-xl border border-stone-200 p-3.5 text-sm"
+                      className="flex items-center justify-between rounded-none border border-border p-3.5 text-sm"
                     >
-                      <span className="font-medium text-zinc-900">
+                      <span className="font-medium text-foreground">
                         {toggle.label}
                       </span>
                       <input
@@ -1572,24 +1572,24 @@ export function AdminWorkspaceClient({
               </div>
 
               {fulfilment?.providers && (
-                <div className="rounded-2xl border border-stone-200 bg-white p-6 space-y-3">
-                  <h2 className="text-lg font-bold text-zinc-900">
+                <div className="rounded-none border border-border bg-white p-6 space-y-3">
+                  <h2 className="text-lg font-bold text-foreground">
                     Fulfilment &amp; Payment Integrations Status
                   </h2>
-                  <div className="divide-y divide-stone-100 text-sm">
+                  <div className="divide-y divide-border text-sm">
                     {fulfilment.providers.map((p: any) => (
                       <div key={p.id} className="py-3 flex justify-between items-center">
                         <div>
-                          <p className="font-semibold text-zinc-900">{p.name}</p>
-                          <p className="text-xs text-zinc-500">
+                          <p className="font-semibold text-foreground">{p.name}</p>
+                          <p className="text-xs text-muted-foreground">
                             Key: <code className="font-mono">{p.key}</code> · Type: {p.type}
                           </p>
                         </div>
                         <span
-                          className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                          className={`rounded-none px-2.5 py-1 text-xs font-semibold ${
                             p.requiresCredentials
-                              ? "bg-amber-100 text-amber-900"
-                              : "bg-emerald-100 text-emerald-800"
+                              ? "bg-amber-100 text-preorder"
+                              : "bg-emerald-100 text-stock"
                           }`}
                         >
                           {p.requiresCredentials
@@ -1608,29 +1608,29 @@ export function AdminWorkspaceClient({
           {section === "staff" && can("staff:manage") && (
             <div className="space-y-6">
               <div>
-                <h2 className="text-lg font-bold text-zinc-900">
+                <h2 className="text-lg font-bold text-foreground">
                   Staff &amp; Role Permissions
                 </h2>
-                <p className="text-xs text-zinc-500">
+                <p className="text-xs text-muted-foreground">
                   Role assignments and configurable role permissions take effect immediately on all backend APIs and active sessions.
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-stone-200 bg-white overflow-x-auto">
+              <div className="rounded-none border border-border bg-white overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase text-zinc-500">
+                  <thead className="border-b border-border bg-background text-xs uppercase text-muted-foreground">
                     <tr>
                       <th className="px-4 py-3">User</th>
                       <th className="px-4 py-3">Role</th>
                       <th className="px-4 py-3">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-stone-100">
+                  <tbody className="divide-y divide-border">
                     {staffUsers.map((u) => (
                       <tr key={u.id}>
                         <td className="px-4 py-3">
-                          <div className="font-semibold text-zinc-900">{u.fullName}</div>
-                          <div className="text-xs text-zinc-500">{u.email}</div>
+                          <div className="font-semibold text-foreground">{u.fullName}</div>
+                          <div className="text-xs text-muted-foreground">{u.email}</div>
                         </td>
                         <td className="px-4 py-3">
                           <select
@@ -1643,7 +1643,7 @@ export function AdminWorkspaceClient({
                                 u.isActive
                               )
                             }
-                            className="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium disabled:bg-stone-100"
+                            className="rounded-none border border-border bg-white px-2.5 py-1.5 text-xs font-medium disabled:bg-secondary"
                           >
                             <option value="CUSTOMER">Customer</option>
                             <option value="SUPPORT_AGENT">Support Agent</option>
@@ -1660,10 +1660,10 @@ export function AdminWorkspaceClient({
                             onClick={() =>
                               handleUpdateStaffRole(u.id, u.role, !u.isActive)
                             }
-                            className={`rounded-full px-2.5 py-1 text-xs font-semibold disabled:opacity-50 ${
+                            className={`rounded-none px-2.5 py-1 text-xs font-semibold disabled:opacity-50 ${
                               u.isActive
-                                ? "bg-emerald-50 text-emerald-800"
-                                : "bg-rose-50 text-rose-800"
+                                ? "bg-emerald-50 text-stock"
+                                : "bg-red-50 text-destructive"
                             }`}
                           >
                             {u.isActive ? "Active" : "Suspended"}
@@ -1676,13 +1676,13 @@ export function AdminWorkspaceClient({
               </div>
 
               {/* Configurable Role Permission Matrix */}
-              <div className="rounded-2xl border border-stone-200 bg-white p-6 space-y-4">
+              <div className="rounded-none border border-border bg-white p-6 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h3 className="text-base font-bold text-zinc-900">
+                    <h3 className="text-base font-bold text-foreground">
                       Configure Role Permissions
                     </h3>
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-xs text-muted-foreground">
                       Customize exact backend &amp; navigation permissions per staff role.
                     </p>
                   </div>
@@ -1690,7 +1690,7 @@ export function AdminWorkspaceClient({
                     <select
                       value={selectedConfigRole}
                       onChange={(e) => setSelectedConfigRole(e.target.value as Role)}
-                      className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold"
+                      className="rounded-none border border-border bg-white px-3 py-1.5 text-xs font-semibold"
                     >
                       {CONFIGURABLE_STAFF_ROLES.map((r) => (
                         <option key={r} value={r}>
@@ -1701,7 +1701,7 @@ export function AdminWorkspaceClient({
                     <button
                       type="button"
                       onClick={handleSaveRolePermissions}
-                      className="rounded-lg bg-zinc-900 px-4 py-1.5 text-xs font-semibold text-white hover:bg-zinc-800"
+                      className="rounded-none bg-foreground px-4 py-1.5 text-xs font-semibold text-white hover:bg-foreground/90"
                     >
                       Save Permissions
                     </button>
@@ -1716,9 +1716,9 @@ export function AdminWorkspaceClient({
                     return (
                       <label
                         key={perm.key}
-                        className="flex items-center justify-between rounded-xl border border-stone-200 px-3 py-2 text-xs cursor-pointer hover:bg-stone-50"
+                        className="flex items-center justify-between rounded-none border border-border px-3 py-2 text-xs cursor-pointer hover:bg-background"
                       >
-                        <span className="font-medium text-zinc-800">{perm.label}</span>
+                        <span className="font-medium text-foreground">{perm.label}</span>
                         <input
                           type="checkbox"
                           checked={checked}

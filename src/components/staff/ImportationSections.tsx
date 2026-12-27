@@ -318,13 +318,13 @@ export function ImportationSections({
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <p className="text-xs text-zinc-500">
+        <p className="text-xs text-muted-foreground">
           {loading ? "Refreshing importation data..." : "Ghana mini-importation operations (base currency: GHS / GH₵)"}
         </p>
         <button
           type="button"
           onClick={loadData}
-          className="inline-flex items-center gap-1 rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-700 hover:bg-stone-50"
+          className="inline-flex items-center gap-1 rounded-none border border-border bg-white px-2.5 py-1 text-xs font-semibold text-foreground hover:bg-background"
         >
           <RefreshCw className="h-3 w-3" /> Reload
         </button>
@@ -333,25 +333,25 @@ export function ImportationSections({
       {section === "importListings" && (
         <div className="space-y-6">
           {can("importListings:manage") && (
-            <form onSubmit={handleCreateListing} className="rounded-2xl border border-stone-200 bg-white p-5 space-y-3">
-              <h2 className="text-base font-bold text-zinc-900 inline-flex items-center gap-1.5">
+            <form onSubmit={handleCreateListing} className="rounded-none border border-border bg-white p-5 space-y-3">
+              <h2 className="text-base font-bold text-foreground inline-flex items-center gap-1.5">
                 <Plus className="h-4 w-4" /> Publish Import Listing
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <input required placeholder="Listing Title" value={newListing.title} onChange={(e) => setNewListing({ ...newListing, title: e.target.value })} className="rounded-lg border border-stone-300 px-3 py-2 text-sm" />
-                <input required type="number" step="0.01" placeholder="Est. Price (GHS)" value={newListing.indicativePrice} onChange={(e) => setNewListing({ ...newListing, indicativePrice: e.target.value })} className="rounded-lg border border-stone-300 px-3 py-2 text-sm" />
-                <input placeholder="Image URL (https://...)" value={newListing.imageUrl} onChange={(e) => setNewListing({ ...newListing, imageUrl: e.target.value })} className="rounded-lg border border-stone-300 px-3 py-2 text-sm" />
-                <input required placeholder="Short Description" value={newListing.description} onChange={(e) => setNewListing({ ...newListing, description: e.target.value })} className="sm:col-span-2 rounded-lg border border-stone-300 px-3 py-2 text-sm" />
-                <button type="submit" className="rounded-xl bg-zinc-900 px-4 py-2 text-xs font-semibold text-white">Publish Listing</button>
+                <input required placeholder="Listing Title" value={newListing.title} onChange={(e) => setNewListing({ ...newListing, title: e.target.value })} className="rounded-none border border-border px-3 py-2 text-sm" />
+                <input required type="number" step="0.01" placeholder="Est. Price (GHS)" value={newListing.indicativePrice} onChange={(e) => setNewListing({ ...newListing, indicativePrice: e.target.value })} className="rounded-none border border-border px-3 py-2 text-sm" />
+                <input placeholder="Image URL (https://...)" value={newListing.imageUrl} onChange={(e) => setNewListing({ ...newListing, imageUrl: e.target.value })} className="rounded-none border border-border px-3 py-2 text-sm" />
+                <input required placeholder="Short Description" value={newListing.description} onChange={(e) => setNewListing({ ...newListing, description: e.target.value })} className="sm:col-span-2 rounded-none border border-border px-3 py-2 text-sm" />
+                <button type="submit" className="rounded-none bg-foreground px-4 py-2 text-xs font-semibold text-white">Publish Listing</button>
               </div>
             </form>
           )}
-          <div className="rounded-2xl border border-stone-200 bg-white overflow-x-auto">
+          <div className="rounded-none border border-border bg-white overflow-x-auto">
             {listings.length === 0 ? (
-              <p className="p-8 text-center text-sm text-zinc-500">No import listings published yet.</p>
+              <p className="p-8 text-center text-sm text-muted-foreground">No import listings published yet.</p>
             ) : (
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase text-zinc-500">
+                <thead className="border-b border-border bg-background text-xs uppercase text-muted-foreground">
                   <tr>
                     <th className="px-4 py-3">Title</th>
                     <th className="px-4 py-3">Est. Price</th>
@@ -360,7 +360,7 @@ export function ImportationSections({
                     <th className="px-4 py-3">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-100">
+                <tbody className="divide-y divide-border">
                   {listings.map((l) => (
                     <tr key={l.id}>
                       <td className="px-4 py-3 font-semibold">{l.title}</td>
@@ -380,20 +380,20 @@ export function ImportationSections({
       {(section === "importRequests" || section === "quotations") && (
         <div className="space-y-4">
           {requests.length === 0 ? (
-            <div className="rounded-2xl border border-stone-200 bg-white p-8 text-center text-sm text-zinc-500">
+            <div className="rounded-none border border-border bg-white p-8 text-center text-sm text-muted-foreground">
               No customer import requests yet.
             </div>
           ) : (
             requests.map((r) => (
-              <div key={r.id} className="rounded-2xl border border-stone-200 bg-white p-5 space-y-3">
+              <div key={r.id} className="rounded-none border border-border bg-white p-5 space-y-3">
                 <div className="flex flex-wrap justify-between items-start gap-2">
                   <div>
-                    <p className="font-bold text-zinc-900 font-mono">{r.requestNumber}</p>
-                    <p className="text-xs text-zinc-500">
+                    <p className="font-bold text-foreground font-mono">{r.requestNumber}</p>
+                    <p className="text-xs text-muted-foreground">
                       {r.customer?.fullName || r.guestName || "Guest"} · {r.customer?.email || r.guestEmail} · {r.sourceType}
                     </p>
                   </div>
-                  <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900">
+                  <span className="rounded-none bg-amber-100 px-3 py-1 text-xs font-bold text-preorder">
                     {r.status.replace(/_/g, " ")}
                   </span>
                 </div>
@@ -402,7 +402,7 @@ export function ImportationSections({
                     <li key={l.id}>
                       {l.description} &times; {l.requestedQuantity}
                       {l.productUrl && (
-                        <a href={l.productUrl} target="_blank" rel="noreferrer" className="ml-2 text-xs underline text-amber-700">
+                        <a href={l.productUrl} target="_blank" rel="noreferrer" className="ml-2 text-xs underline text-preorder">
                           Source Link
                         </a>
                       )}
@@ -410,20 +410,20 @@ export function ImportationSections({
                   ))}
                 </ul>
                 {r.balance && r.balance.totalQuotedCents > 0 && (
-                  <p className="text-xs text-zinc-600">
+                  <p className="text-xs text-muted-foreground">
                     Quoted: <strong>{formatMoney(r.balance.totalQuotedCents, r.balance.currency)}</strong> · Paid:{" "}
-                    <strong className="text-emerald-700">{formatMoney(r.balance.netPaidCents, r.balance.currency)}</strong> · Outstanding:{" "}
-                    <strong className="text-amber-800">{formatMoney(r.balance.outstandingCents, r.balance.currency)}</strong>
+                    <strong className="text-stock">{formatMoney(r.balance.netPaidCents, r.balance.currency)}</strong> · Outstanding:{" "}
+                    <strong className="text-preorder">{formatMoney(r.balance.outstandingCents, r.balance.currency)}</strong>
                   </p>
                 )}
-                <div className="flex flex-wrap gap-2 pt-2 border-t border-stone-100">
+                <div className="flex flex-wrap gap-2 pt-2 border-t border-border">
                   {can("quotations:manage") && !["COMPLETED", "CANCELLED", "REJECTED"].includes(r.status) && (
-                    <button type="button" onClick={() => setQuoteReq(r)} className="rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-white">
+                    <button type="button" onClick={() => setQuoteReq(r)} className="rounded-none bg-foreground px-3 py-1.5 text-xs font-semibold text-white">
                       Prepare / Send Quotation
                     </button>
                   )}
                   {can("customerPayments:reconcile") && r.balance?.totalQuotedCents > 0 && (
-                    <button type="button" onClick={() => setPayReq(r)} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white">
+                    <button type="button" onClick={() => setPayReq(r)} className="rounded-none bg-stock px-3 py-1.5 text-xs font-semibold text-white">
                       Reconcile Payment (MoMo / Bank / Cash)
                     </button>
                   )}
@@ -437,18 +437,18 @@ export function ImportationSections({
       {section === "importBatches" && (
         <div className="space-y-6">
           {can("importBatches:manage") && (
-            <form onSubmit={handleCreateBatch} className="rounded-2xl border border-stone-200 bg-white p-5 grid grid-cols-1 sm:grid-cols-4 gap-3">
-              <input required placeholder="Batch Name (e.g. Accra Air Cargo Dec)" value={newBatch.name} onChange={(e) => setNewBatch({ ...newBatch, name: e.target.value })} className="sm:col-span-2 rounded-lg border border-stone-300 px-3 py-2 text-sm" />
-              <input placeholder="Origin (CN)" value={newBatch.originCountry} onChange={(e) => setNewBatch({ ...newBatch, originCountry: e.target.value })} className="rounded-lg border border-stone-300 px-3 py-2 text-sm" />
-              <button type="submit" className="rounded-xl bg-zinc-900 px-4 py-2 text-xs font-semibold text-white">Create Batch</button>
+            <form onSubmit={handleCreateBatch} className="rounded-none border border-border bg-white p-5 grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <input required placeholder="Batch Name (e.g. Accra Air Cargo Dec)" value={newBatch.name} onChange={(e) => setNewBatch({ ...newBatch, name: e.target.value })} className="sm:col-span-2 rounded-none border border-border px-3 py-2 text-sm" />
+              <input placeholder="Origin (CN)" value={newBatch.originCountry} onChange={(e) => setNewBatch({ ...newBatch, originCountry: e.target.value })} className="rounded-none border border-border px-3 py-2 text-sm" />
+              <button type="submit" className="rounded-none bg-foreground px-4 py-2 text-xs font-semibold text-white">Create Batch</button>
             </form>
           )}
-          <div className="rounded-2xl border border-stone-200 bg-white overflow-x-auto">
+          <div className="rounded-none border border-border bg-white overflow-x-auto">
             {batches.length === 0 ? (
-              <p className="p-8 text-center text-sm text-zinc-500">No import batches created yet.</p>
+              <p className="p-8 text-center text-sm text-muted-foreground">No import batches created yet.</p>
             ) : (
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase text-zinc-500">
+                <thead className="border-b border-border bg-background text-xs uppercase text-muted-foreground">
                   <tr>
                     <th className="px-4 py-3">Batch</th>
                     <th className="px-4 py-3">Route</th>
@@ -456,12 +456,12 @@ export function ImportationSections({
                     <th className="px-4 py-3">POs / Shipments / Expenses</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-100">
+                <tbody className="divide-y divide-border">
                   {batches.map((b) => (
                     <tr key={b.id}>
                       <td className="px-4 py-3">
                         <div className="font-mono font-bold">{b.batchNumber}</div>
-                        <div className="text-xs text-zinc-500">{b.name}</div>
+                        <div className="text-xs text-muted-foreground">{b.name}</div>
                       </td>
                       <td className="px-4 py-3 text-xs">{b.originCountry} &rarr; {b.destinationCountry}</td>
                       <td className="px-4 py-3 text-xs font-semibold">{b.status}</td>
@@ -478,19 +478,19 @@ export function ImportationSections({
       {section === "suppliers" && (
         <div className="space-y-6">
           {can("suppliers:manage") && (
-            <form onSubmit={handleCreateSupplier} className="rounded-2xl border border-stone-200 bg-white p-5 grid grid-cols-1 sm:grid-cols-4 gap-3">
-              <input required placeholder="Supplier Name" value={newSupplier.name} onChange={(e) => setNewSupplier({ ...newSupplier, name: e.target.value })} className="rounded-lg border border-stone-300 px-3 py-2 text-sm" />
-              <input placeholder="Country (CN)" value={newSupplier.country} onChange={(e) => setNewSupplier({ ...newSupplier, country: e.target.value })} className="rounded-lg border border-stone-300 px-3 py-2 text-sm" />
-              <input placeholder="Contact / Phone" value={newSupplier.phone} onChange={(e) => setNewSupplier({ ...newSupplier, phone: e.target.value })} className="rounded-lg border border-stone-300 px-3 py-2 text-sm" />
-              <button type="submit" className="rounded-xl bg-zinc-900 px-4 py-2 text-xs font-semibold text-white">Add Supplier</button>
+            <form onSubmit={handleCreateSupplier} className="rounded-none border border-border bg-white p-5 grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <input required placeholder="Supplier Name" value={newSupplier.name} onChange={(e) => setNewSupplier({ ...newSupplier, name: e.target.value })} className="rounded-none border border-border px-3 py-2 text-sm" />
+              <input placeholder="Country (CN)" value={newSupplier.country} onChange={(e) => setNewSupplier({ ...newSupplier, country: e.target.value })} className="rounded-none border border-border px-3 py-2 text-sm" />
+              <input placeholder="Contact / Phone" value={newSupplier.phone} onChange={(e) => setNewSupplier({ ...newSupplier, phone: e.target.value })} className="rounded-none border border-border px-3 py-2 text-sm" />
+              <button type="submit" className="rounded-none bg-foreground px-4 py-2 text-xs font-semibold text-white">Add Supplier</button>
             </form>
           )}
-          <div className="rounded-2xl border border-stone-200 bg-white overflow-x-auto">
+          <div className="rounded-none border border-border bg-white overflow-x-auto">
             {suppliers.length === 0 ? (
-              <p className="p-8 text-center text-sm text-zinc-500">No suppliers added yet.</p>
+              <p className="p-8 text-center text-sm text-muted-foreground">No suppliers added yet.</p>
             ) : (
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase text-zinc-500">
+                <thead className="border-b border-border bg-background text-xs uppercase text-muted-foreground">
                   <tr>
                     <th className="px-4 py-3">Supplier</th>
                     <th className="px-4 py-3">Code</th>
@@ -499,7 +499,7 @@ export function ImportationSections({
                     <th className="px-4 py-3">POs</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-100">
+                <tbody className="divide-y divide-border">
                   {suppliers.map((s) => (
                     <tr key={s.id}>
                       <td className="px-4 py-3 font-semibold">{s.name}</td>
@@ -519,21 +519,21 @@ export function ImportationSections({
       {section === "purchaseOrders" && (
         <div className="space-y-6">
           {can("purchaseOrders:manage") && suppliers.length > 0 && (
-            <form onSubmit={handleCreatePo} className="rounded-2xl border border-stone-200 bg-white p-5 grid grid-cols-1 sm:grid-cols-4 gap-3">
-              <select value={newPo.supplierId} onChange={(e) => setNewPo({ ...newPo, supplierId: e.target.value })} className="rounded-lg border border-stone-300 px-3 py-2 text-sm bg-white">
+            <form onSubmit={handleCreatePo} className="rounded-none border border-border bg-white p-5 grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <select value={newPo.supplierId} onChange={(e) => setNewPo({ ...newPo, supplierId: e.target.value })} className="rounded-none border border-border px-3 py-2 text-sm bg-white">
                 {suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
-              <input required placeholder="Item Description" value={newPo.description} onChange={(e) => setNewPo({ ...newPo, description: e.target.value })} className="rounded-lg border border-stone-300 px-3 py-2 text-sm" />
-              <input required type="number" step="0.01" placeholder="Unit Cost" value={newPo.unitCost} onChange={(e) => setNewPo({ ...newPo, unitCost: e.target.value })} className="rounded-lg border border-stone-300 px-3 py-2 text-sm" />
-              <button type="submit" className="rounded-xl bg-zinc-900 px-4 py-2 text-xs font-semibold text-white">Create PO</button>
+              <input required placeholder="Item Description" value={newPo.description} onChange={(e) => setNewPo({ ...newPo, description: e.target.value })} className="rounded-none border border-border px-3 py-2 text-sm" />
+              <input required type="number" step="0.01" placeholder="Unit Cost" value={newPo.unitCost} onChange={(e) => setNewPo({ ...newPo, unitCost: e.target.value })} className="rounded-none border border-border px-3 py-2 text-sm" />
+              <button type="submit" className="rounded-none bg-foreground px-4 py-2 text-xs font-semibold text-white">Create PO</button>
             </form>
           )}
-          <div className="rounded-2xl border border-stone-200 bg-white overflow-x-auto">
+          <div className="rounded-none border border-border bg-white overflow-x-auto">
             {purchaseOrders.length === 0 ? (
-              <p className="p-8 text-center text-sm text-zinc-500">No purchase orders recorded yet.</p>
+              <p className="p-8 text-center text-sm text-muted-foreground">No purchase orders recorded yet.</p>
             ) : (
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase text-zinc-500">
+                <thead className="border-b border-border bg-background text-xs uppercase text-muted-foreground">
                   <tr>
                     <th className="px-4 py-3">PO Number</th>
                     <th className="px-4 py-3">Supplier</th>
@@ -541,7 +541,7 @@ export function ImportationSections({
                     <th className="px-4 py-3">Total</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-100">
+                <tbody className="divide-y divide-border">
                   {purchaseOrders.map((po) => (
                     <tr key={po.id}>
                       <td className="px-4 py-3 font-mono font-bold">{po.purchaseOrderNumber}</td>
@@ -560,29 +560,29 @@ export function ImportationSections({
       {section === "importExpenses" && (
         <div className="space-y-6">
           {can("importExpenses:manage") && batches.length > 0 && (
-            <form onSubmit={handleCreateExpense} className="rounded-2xl border border-stone-200 bg-white p-5 grid grid-cols-1 sm:grid-cols-4 gap-3">
-              <select value={newExpense.importBatchId} onChange={(e) => setNewExpense({ ...newExpense, importBatchId: e.target.value })} className="rounded-lg border border-stone-300 px-3 py-2 text-sm bg-white">
+            <form onSubmit={handleCreateExpense} className="rounded-none border border-border bg-white p-5 grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <select value={newExpense.importBatchId} onChange={(e) => setNewExpense({ ...newExpense, importBatchId: e.target.value })} className="rounded-none border border-border px-3 py-2 text-sm bg-white">
                 {batches.map((b) => <option key={b.id} value={b.id}>{b.batchNumber}</option>)}
               </select>
-              <select value={newExpense.category} onChange={(e) => setNewExpense({ ...newExpense, category: e.target.value })} className="rounded-lg border border-stone-300 px-3 py-2 text-sm bg-white">
+              <select value={newExpense.category} onChange={(e) => setNewExpense({ ...newExpense, category: e.target.value })} className="rounded-none border border-border px-3 py-2 text-sm bg-white">
                 <option value="FREIGHT">Freight</option>
                 <option value="CUSTOMS">Customs &amp; Clearing</option>
                 <option value="LOCAL_TRANSPORT">Local Transport</option>
                 <option value="PACKAGING">Packaging / Handling</option>
               </select>
-              <input required placeholder="Description" value={newExpense.description} onChange={(e) => setNewExpense({ ...newExpense, description: e.target.value })} className="rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+              <input required placeholder="Description" value={newExpense.description} onChange={(e) => setNewExpense({ ...newExpense, description: e.target.value })} className="rounded-none border border-border px-3 py-2 text-sm" />
               <div className="flex gap-2">
-                <input required type="number" step="0.01" placeholder="GHS" value={newExpense.amount} onChange={(e) => setNewExpense({ ...newExpense, amount: e.target.value })} className="w-24 rounded-lg border border-stone-300 px-2 py-2 text-sm" />
-                <button type="submit" className="flex-1 rounded-xl bg-zinc-900 px-3 py-2 text-xs font-semibold text-white">Record</button>
+                <input required type="number" step="0.01" placeholder="GHS" value={newExpense.amount} onChange={(e) => setNewExpense({ ...newExpense, amount: e.target.value })} className="w-24 rounded-none border border-border px-2 py-2 text-sm" />
+                <button type="submit" className="flex-1 rounded-none bg-foreground px-3 py-2 text-xs font-semibold text-white">Record</button>
               </div>
             </form>
           )}
-          <div className="rounded-2xl border border-stone-200 bg-white overflow-x-auto">
+          <div className="rounded-none border border-border bg-white overflow-x-auto">
             {expenses.length === 0 ? (
-              <p className="p-8 text-center text-sm text-zinc-500">No import expenses logged yet.</p>
+              <p className="p-8 text-center text-sm text-muted-foreground">No import expenses logged yet.</p>
             ) : (
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase text-zinc-500">
+                <thead className="border-b border-border bg-background text-xs uppercase text-muted-foreground">
                   <tr>
                     <th className="px-4 py-3">Ref</th>
                     <th className="px-4 py-3">Batch</th>
@@ -591,7 +591,7 @@ export function ImportationSections({
                     <th className="px-4 py-3">Method</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-100">
+                <tbody className="divide-y divide-border">
                   {expenses.map((ex) => (
                     <tr key={ex.id}>
                       <td className="px-4 py-3 font-mono text-xs font-bold">{ex.expenseNumber}</td>
@@ -609,12 +609,12 @@ export function ImportationSections({
       )}
 
       {section === "shipments" && (
-        <div className="rounded-2xl border border-stone-200 bg-white overflow-x-auto">
+        <div className="rounded-none border border-border bg-white overflow-x-auto">
           {shipments.length === 0 ? (
-            <p className="p-8 text-center text-sm text-zinc-500">No import shipments recorded yet.</p>
+            <p className="p-8 text-center text-sm text-muted-foreground">No import shipments recorded yet.</p>
           ) : (
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase text-zinc-500">
+              <thead className="border-b border-border bg-background text-xs uppercase text-muted-foreground">
                 <tr>
                   <th className="px-4 py-3">Shipment</th>
                   <th className="px-4 py-3">Batch</th>
@@ -623,7 +623,7 @@ export function ImportationSections({
                   <th className="px-4 py-3">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100">
+              <tbody className="divide-y divide-border">
                 {shipments.map((sh) => (
                   <tr key={sh.id}>
                     <td className="px-4 py-3 font-mono font-bold">{sh.shipmentNumber}</td>
@@ -640,12 +640,12 @@ export function ImportationSections({
       )}
 
       {section === "receiving" && (
-        <div className="rounded-2xl border border-stone-200 bg-white overflow-x-auto">
+        <div className="rounded-none border border-border bg-white overflow-x-auto">
           {receipts.length === 0 ? (
-            <p className="p-8 text-center text-sm text-zinc-500">No goods receipts logged yet.</p>
+            <p className="p-8 text-center text-sm text-muted-foreground">No goods receipts logged yet.</p>
           ) : (
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase text-zinc-500">
+              <thead className="border-b border-border bg-background text-xs uppercase text-muted-foreground">
                 <tr>
                   <th className="px-4 py-3">GRN</th>
                   <th className="px-4 py-3">Shipment</th>
@@ -653,7 +653,7 @@ export function ImportationSections({
                   <th className="px-4 py-3">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100">
+              <tbody className="divide-y divide-border">
                 {receipts.map((grn) => (
                   <tr key={grn.id}>
                     <td className="px-4 py-3 font-mono font-bold">{grn.receiptNumber}</td>
@@ -671,19 +671,19 @@ export function ImportationSections({
       {/* Quotation Modal */}
       {quoteReq && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <form onSubmit={handleSendQuote} className="w-full max-w-md rounded-2xl bg-white p-6 space-y-3 shadow-xl">
-            <h3 className="text-base font-bold text-zinc-900">Send Quotation — {quoteReq.requestNumber}</h3>
+          <form onSubmit={handleSendQuote} className="w-full max-w-md rounded-none bg-white p-6 space-y-3 shadow-xl">
+            <h3 className="text-base font-bold text-foreground">Send Quotation — {quoteReq.requestNumber}</h3>
             <div className="grid grid-cols-2 gap-3 text-xs">
-              <label>Items (GHS)<input required type="number" step="0.01" value={quoteForm.subtotal} onChange={(e) => setQuoteForm({ ...quoteForm, subtotal: e.target.value })} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" /></label>
-              <label>Shipping (GHS)<input type="number" step="0.01" value={quoteForm.shipping} onChange={(e) => setQuoteForm({ ...quoteForm, shipping: e.target.value })} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" /></label>
-              <label>Clearing (GHS)<input type="number" step="0.01" value={quoteForm.clearing} onChange={(e) => setQuoteForm({ ...quoteForm, clearing: e.target.value })} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" /></label>
-              <label>Service Fee (GHS)<input type="number" step="0.01" value={quoteForm.serviceFee} onChange={(e) => setQuoteForm({ ...quoteForm, serviceFee: e.target.value })} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" /></label>
-              <label>Deposit (%)<input type="number" value={quoteForm.depositValue} onChange={(e) => setQuoteForm({ ...quoteForm, depositValue: e.target.value })} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" /></label>
-              <label>Valid Days<input type="number" value={quoteForm.validDays} onChange={(e) => setQuoteForm({ ...quoteForm, validDays: e.target.value })} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" /></label>
+              <label>Items (GHS)<input required type="number" step="0.01" value={quoteForm.subtotal} onChange={(e) => setQuoteForm({ ...quoteForm, subtotal: e.target.value })} className="mt-1 w-full rounded-none border border-border px-3 py-2 text-sm" /></label>
+              <label>Shipping (GHS)<input type="number" step="0.01" value={quoteForm.shipping} onChange={(e) => setQuoteForm({ ...quoteForm, shipping: e.target.value })} className="mt-1 w-full rounded-none border border-border px-3 py-2 text-sm" /></label>
+              <label>Clearing (GHS)<input type="number" step="0.01" value={quoteForm.clearing} onChange={(e) => setQuoteForm({ ...quoteForm, clearing: e.target.value })} className="mt-1 w-full rounded-none border border-border px-3 py-2 text-sm" /></label>
+              <label>Service Fee (GHS)<input type="number" step="0.01" value={quoteForm.serviceFee} onChange={(e) => setQuoteForm({ ...quoteForm, serviceFee: e.target.value })} className="mt-1 w-full rounded-none border border-border px-3 py-2 text-sm" /></label>
+              <label>Deposit (%)<input type="number" value={quoteForm.depositValue} onChange={(e) => setQuoteForm({ ...quoteForm, depositValue: e.target.value })} className="mt-1 w-full rounded-none border border-border px-3 py-2 text-sm" /></label>
+              <label>Valid Days<input type="number" value={quoteForm.validDays} onChange={(e) => setQuoteForm({ ...quoteForm, validDays: e.target.value })} className="mt-1 w-full rounded-none border border-border px-3 py-2 text-sm" /></label>
             </div>
             <div className="flex justify-end gap-2 pt-2">
-              <button type="button" onClick={() => setQuoteReq(null)} className="rounded-lg border border-stone-300 px-4 py-2 text-xs font-semibold">Cancel</button>
-              <button type="submit" className="rounded-lg bg-zinc-900 px-4 py-2 text-xs font-semibold text-white">Send Quotation</button>
+              <button type="button" onClick={() => setQuoteReq(null)} className="rounded-none border border-border px-4 py-2 text-xs font-semibold">Cancel</button>
+              <button type="submit" className="rounded-none bg-foreground px-4 py-2 text-xs font-semibold text-white">Send Quotation</button>
             </div>
           </form>
         </div>
@@ -692,25 +692,25 @@ export function ImportationSections({
       {/* Payment Reconciliation Modal */}
       {payReq && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <form onSubmit={handleRecordPayment} className="w-full max-w-md rounded-2xl bg-white p-6 space-y-3 shadow-xl">
-            <h3 className="text-base font-bold text-zinc-900">Reconcile Payment — {payReq.requestNumber}</h3>
-            <select value={payForm.allocationType} onChange={(e) => setPayForm({ ...payForm, allocationType: e.target.value as any })} className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm bg-white">
+          <form onSubmit={handleRecordPayment} className="w-full max-w-md rounded-none bg-white p-6 space-y-3 shadow-xl">
+            <h3 className="text-base font-bold text-foreground">Reconcile Payment — {payReq.requestNumber}</h3>
+            <select value={payForm.allocationType} onChange={(e) => setPayForm({ ...payForm, allocationType: e.target.value as any })} className="w-full rounded-none border border-border px-3 py-2 text-sm bg-white">
               <option value="DEPOSIT">Deposit</option>
               <option value="BALANCE">Balance Payment</option>
               <option value="FULL">Full Payment</option>
               <option value="REFUND">Refund</option>
             </select>
-            <select value={payForm.method} onChange={(e) => setPayForm({ ...payForm, method: e.target.value as any })} className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm bg-white">
+            <select value={payForm.method} onChange={(e) => setPayForm({ ...payForm, method: e.target.value as any })} className="w-full rounded-none border border-border px-3 py-2 text-sm bg-white">
               <option value="MOBILE_MONEY">Mobile Money (MoMo)</option>
               <option value="BANK_TRANSFER">Bank Transfer</option>
               <option value="CASH">Cash</option>
               <option value="PAYSTACK">Paystack</option>
             </select>
-            <input required type="number" step="0.01" placeholder="Amount (GHS)" value={payForm.amount} onChange={(e) => setPayForm({ ...payForm, amount: e.target.value })} className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
-            <input placeholder="Transaction / Receipt Reference" value={payForm.reference} onChange={(e) => setPayForm({ ...payForm, reference: e.target.value })} className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+            <input required type="number" step="0.01" placeholder="Amount (GHS)" value={payForm.amount} onChange={(e) => setPayForm({ ...payForm, amount: e.target.value })} className="w-full rounded-none border border-border px-3 py-2 text-sm" />
+            <input placeholder="Transaction / Receipt Reference" value={payForm.reference} onChange={(e) => setPayForm({ ...payForm, reference: e.target.value })} className="w-full rounded-none border border-border px-3 py-2 text-sm" />
             <div className="flex justify-end gap-2 pt-2">
-              <button type="button" onClick={() => setPayReq(null)} className="rounded-lg border border-stone-300 px-4 py-2 text-xs font-semibold">Cancel</button>
-              <button type="submit" className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white">Confirm Reconciliation</button>
+              <button type="button" onClick={() => setPayReq(null)} className="rounded-none border border-border px-4 py-2 text-xs font-semibold">Cancel</button>
+              <button type="submit" className="rounded-none bg-stock px-4 py-2 text-xs font-semibold text-white">Confirm Reconciliation</button>
             </div>
           </form>
         </div>

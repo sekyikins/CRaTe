@@ -18,7 +18,7 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-stone-50 text-zinc-900">
+    <div className="min-h-screen bg-background text-foreground">
       {children}
     </div>
   );
